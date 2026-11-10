@@ -1,0 +1,57 @@
+=== REQUEST ===
+URL: http://localhost:8000/search/v4/answer
+Payload: {
+  "query": "goi thau xay dung o Ha Noi",
+  "top_k": 10,
+  "session_id": "test_canary"
+}
+
+=== RESPONSE ===
+HTTP Status: 200
+Headers: {
+  "date": "Mon, 09 Nov 2026 10:30:08 GMT",
+  "server": "uvicorn",
+  "content-type": "text/event-stream; charset=utf-8",
+  "transfer-encoding": "chunked"
+}
+
+=== SSE EVENTS ===
+[0] data: {"type": "metadata", "took_ms": 5210, "total_docs": 64072, "method": "hybrid", "docs": [{"bid_name": "Giám sát thi công xây dựng và mua sắm lắp đặt thiết bị (bao gồm cả thiết bị thuộc danh mục MSTT)", "bid_no": "BP2200295996", "procuring_entity": "Ban Quản lý dự án đầu tư xây dựng quận Cầu Giấy", "bid_price": 1942020660, "locations": [{"provCode": "101", "provName": "Thành phố Hà Nội", "districtCode": "10113", "wardCode": null, "wardName": null, "_id": "638e03f30b144c8b65e4a533"}], "bidOpenDate": "2022-12-25T14:40:00", "bidCloseDate": "2022-12-25T14:40:00", "score": 0}, {"bid_name": "Giám sát thi công xây dựng và mua sắm lắp đặt thiết bị (bao gồm cả thiết bị thuộc danh mục MSTT)", "bid_no": "BP2200287249", "procuring_entity": "Ban Quản lý dự án đầu tư xây dựng quận Cầu Giấy", "bid_price": 2920304760.0, "locations": [{"provCode": "101", "provName": "Thành phố Hà Nội", "districtCode": "10113", "wardCode": null, "wardName": null, "_id": "638b28b697a4f0d1cc5584c7"}], "bidOpenDate": "2022-12-23T10:45:00", "bidCloseDate": "2022-12-23T10:45:00", "score": 0}, {"bid_name": "Gói thầu số 5: Thi công xây dựng phần bổ sung", "bid_no": "", "procuring_entity": "UBND phường Ô Chợ Dừa", "bid_price": 5394844000.0, "locations": [{"provCode": "101", "provName": "Thành phố Hà Nội", "districtCode": "10109", "districtName": "Quận Đống Đa", "_id": "673737dab9cbf36d7b17e74f"}], "bidOpenDate": "2024-11-24T12:00:00", "bidCloseDate": "2024-11-24T12:00:00", "score": 0}, {"bid_name": "GÓI THẦU SỐ 4: HÓA CHẤT, VẬT TƯ TIÊU HAO KHÁC", "bid_no": "", "procuring_entity": "BỆNH VIỆN THẬN HÀ NỘI", "bid_price": 1694776000, "locations": [{"provCode": "101", "provName": "Thành phố Hà Nội", "districtCode": "10109", "districtName": "Quận Đống Đa", "_id": "6572f40c6957722f47a5a5e9"}], "bidOpenDate": "2023-12-19T03:00:00", "bidCloseDate": "2023-12-19T03:00:00", "score": 0}, {"bid_name": "Thi công xây dựng", "bid_no": "BP2300325644", "procuring_entity": "Ban Quản lý dự án đầu tư xây dựng quận Hoàng Mai", "bid_price": 28506577238.0, "locations": [{"provCode": "101", "provName": "Thành phố Hà Nội", "districtCode": null, "wardCode": null, "wardName": null, "_id": "64f831d16d1d91552ee61c2a"}], "bidOpenDate": "2023-09-26T08:00:00", "bidCloseDate": "2023-09-26T08:00:00", "score": 0}, {"bid_name": "Thi công xây dựng và lắp đặt thiết bị công trình", "bid_no": "BP2300324247", "procuring_entity": "Ban Quản lý dự án đầu tư xây dựng quận Hoàng Mai", "bid_price": 74056005809.0, "locations": [{"provCode": "101", "provName": "Thành phố Hà Nội", "districtCode": "10108", "wardCode": null, "wardName": null, "_id": "64a7f04f224f9a7c07022491"}], "bidOpenDate": "2023-07-28T02:15:00", "bidCloseDate": "2023-07-28T02:15:00", "score": 0}, {"bid_name": "Mua Bò cái giống (bò ta)", "bid_no": "", "procuring_entity": "Uỷ ban nhân dân xã Nậm Mười", "bid_price": 932480000, "locations": [{"provCode": "213", "provName": "Tỉnh Yên Bái", "districtCode": "21315", "districtName": "Huyện Văn Chấn", "_id": "6557627298cfdbd012d656d0"}], "bidOpenDate": "2023-11-24T08:20:00", "bidCloseDate": "2023-11-24T08:20:00", "score": 0}, {"bid_name": "Mua bầu chè giống", "bid_no": "", "procuring_entity": "CÔNG TY TRÁCH NHIỆM HỮU HẠN CHÈ BÌNH THUẬN", "bid_price": 405405000, "locations": [{"provCode": "213", "provName": "Tỉnh Yên Bái", "_id": "680784decddd10dda2f4d739"}], "bidOpenDate": "2025-04-29T01:00:00", "bidCloseDate": "2025-04-29T01:00:00", "score": 0}, {"bid_name": "Gói thầu số 11: Tư vấn giám sát thi công xây dựng, lắp đặt thiết bị toàn bộ công trình", "bid_no": "BP2200218518", "procuring_entity": "Ban quản lý dự án đầu tư xây dựng quận Long Biên", "bid_price": 2348531000.0, "locations": [{"provCode": "101", "provName": "Thành phố Hà Nội", "districtCode": "10106", "wardCode": "1010617", "wardName": "Phường Phúc Đồng", "_id": "6389aefeaf2017dd351e6442"}], "bidOpenDate": "2022-12-02T09:40:00", "bidCloseDate": "2022-12-02T09:40:00", "score": 0}, {"bid_name": "mua sắm 02  xe ô tô chức danh Thứ trưởng Bộ Xây dựng (07 chỗ)", "bid_no": "", "procuring_entity": "Văn phòng Bộ Xây dựng", "bid_price": 2800000000.0, "locations": [{"provCode": "101", "provName": "Thành phố Hà Nội", "districtCode": "10107", "districtName": "Quận Hai Bà Trưng", "_id": "67aef37160309e422ea674bf"}], "bidOpenDate": "2025-02-21T03:00:00", "bidCloseDate": "2025-02-21T03:00:00", "score": 0}], "degraded": false, "unapplied": [], "intent_source": "rule", "filters_applied": ["địa điểm: Hà Nội"]}
+[1] data: {"type": "chunk", "content": "Dựa"}
+[2] data: {"type": "chunk", "content": " trên dữ liệu được cung cấp, có tổng cộng 5 gói thầu thuộc"}
+[3] data: {"type": "chunk", "content": " lĩnh vực xây dựng tại Hà Nội. Dưới đây là thông tin chi tiết của từng gói thầu:\n\n*"}
+[4] data: {"type": "chunk", "content": "   **Giám sát thi công xây dựng và mua sắm lắp đặt thiết bị (bao gồm cả thiết bị thuộc danh mục MST"}
+[5] data: {"type": "chunk", "content": "T)** [1]\n    *   **Mã gói thầu:** BP220029599"}
+[6] data: {"type": "chunk", "content": "6 [1]\n    *   **Bên mời thầu:** Ban Quản lý dự án đầu tư xây"}
+[7] data: {"type": "chunk", "content": " dựng quận Cầu Giấy [1]\n    *   **Giá gói thầu:** 1,94"}
+[8] data: {"type": "chunk", "content": "2,020,660 VNĐ [1]\n    *   **Địa điểm:** Thành phố"}
+[9] data: {"type": "chunk", "content": " Hà Nội [1]\n    *   **Thời hạn đóng/mở thầu:** 25/12/"}
+[10] data: {"type": "chunk", "content": "2022 lúc 14:40 [1]\n\n*   **Giám sát thi công xây dựng và mua s"}
+[11] data: {"type": "chunk", "content": "ắm lắp đặt thiết bị (bao gồm cả thiết bị thuộc danh mục MSTT)** [2]\n    *   "}
+[12] data: {"type": "chunk", "content": "**Mã gói thầu:** BP2200287249 [2]\n    *"}
+[13] data: {"type": "chunk", "content": "   **Bên mời thầu:** Ban Quản lý dự án đầu tư xây dựng quận Cầu Giấy ["}
+[14] data: {"type": "chunk", "content": "2]\n    *   **Giá gói thầu:** 2,920,304,760 VNĐ ["}
+[15] data: {"type": "chunk", "content": "2]\n    *   **Địa điểm:** Thành phố Hà Nội [2]\n    *   **Thời hạn"}
+[16] data: {"type": "chunk", "content": " đóng/mở thầu:** 23/12/2022 lúc 10:45 [2"}
+[17] data: {"type": "chunk", "content": "]\n\n*   **Gói thầu số 5: Thi công xây dựng phần bổ sung** [3]\n    *   "}
+[18] data: {"type": "chunk", "content": "**Bên mời thầu:** UBND phường Ô Chợ Dừa [3]\n    *   **Giá gói"}
+[19] data: {"type": "chunk", "content": " thầu:** 5,394,844,000 VNĐ [3]\n    "}
+[20] data: {"type": "chunk", "content": "*   **Địa điểm:** Quận Đống Đa (Hà Nội) [3]\n    *   **Thời"}
+[21] data: {"type": "chunk", "content": " hạn đóng/mở thầu:** 24/11/2024 lúc 12:"}
+[22] data: {"type": "chunk", "content": "00 [3]\n\n*   **Thi công xây dựng** [5]\n    *   **Mã gói thầu:**"}
+[23] data: {"type": "chunk", "content": " BP2300325644 [5]\n    *   **Bên mời thầu"}
+[24] data: {"type": "chunk", "content": ":** Ban Quản lý dự án đầu tư xây dựng quận Hoàng Mai [5]\n    *   **Giá gói"}
+[25] data: {"type": "chunk", "content": " thầu:** 28,506,577,238 VNĐ [5]\n"}
+[26] data: {"type": "chunk", "content": "    *   **Địa điểm:** Thành phố Hà Nội [5]\n    *   **Thời hạn đóng/m"}
+[27] data: {"type": "chunk", "content": "ở thầu:** 26/09/2023 lúc 08:00 [5]\n\n*"}
+[28] data: {"type": "chunk", "content": "   **Thi công xây dựng và lắp đặt thiết bị công trình** [6]\n    *   **Mã"}
+[29] data: {"type": "chunk", "content": " gói thầu:** BP2300324247 [6]\n    *   **Bên mời th"}
+[30] data: {"type": "chunk", "content": "ầu:** Ban Quản lý dự án đầu tư xây dựng quận Hoàng Mai [6]\n    *   **Giá"}
+[31] data: {"type": "chunk", "content": " gói thầu:** 74,056,005,809 VNĐ [6]"}
+[32] data: {"type": "chunk", "content": "\n    *   **Địa điểm:** Thành phố Hà Nội [6]\n    *   **Thời hạn đóng/"}
+[33] data: {"type": "chunk", "content": "mở thầu:** 28/07/2023 lúc 02:15 ["}
+[34] data: {"type": "chunk", "content": "6]\n\nGợi ý hành động: Bạn có thể tra cứu mã gói thầu cụ thể (như BP2"}
+[35] data: {"type": "chunk", "content": "300324247) hoặc lọc thêm theo khoảng giá hoặc quận/huyện cụ thể tại Hà Nội"}
+[36] data: {"type": "chunk", "content": " để tìm kiếm thông tin chi tiết hơn."}
+[37] data: {"type": "citations", "content": "\n**Nguồn tham khảo:**\n[1] Giám sát thi công xây dựng và mua sắm lắp đặt thiết bị (bao gồm cả thiết bị thuộ (Mã: BP2200295996)\n[2] Giám sát thi công xây dựng và mua sắm lắp đặt thiết bị (bao gồm cả thiết bị thuộ (Mã: BP2200287249)\n[3] Gói thầu số 5: Thi công xây dựng phần bổ sung\n[4] GÓI THẦU SỐ 4: HÓA CHẤT, VẬT TƯ TIÊU HAO KHÁC\n[5] Thi công xây dựng (Mã: BP2300325644)\n[6] Thi công xây dựng và lắp đặt thiết bị công trình (Mã: BP2300324247)\n[7] Mua Bò cái giống (bò ta)\n[8] Mua bầu chè giống\n[9] Gói thầu số 11: Tư vấn giám sát thi công xây dựng, lắp đặt thiết bị toàn bộ công (Mã: BP2200218518)\n[10] mua sắm 02  xe ô tô chức danh Thứ trưởng Bộ Xây dựng (07 chỗ)"}
+[38] data: {"type": "done"}

@@ -1,0 +1,18 @@
+
+==============================================================================
+Traceback (most recent call last):
+  File "D:\ProjectPython\sandauthaubot\backend\eval_golden.py", line 113, in <module>
+    sys.exit(asyncio.run(main()))
+             ^^^^^^^^^^^^^^^^^^^
+  File "C:\Python312\Lib\asyncio\runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "C:\Python312\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python312\Lib\asyncio\base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "D:\ProjectPython\sandauthaubot\backend\eval_golden.py", line 97, in main
+    print(f"Golden set: {len(cases)} c
+iconv: (stdin):17:38: cannot convert

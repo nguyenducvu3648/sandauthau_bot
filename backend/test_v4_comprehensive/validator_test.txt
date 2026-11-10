@@ -1,0 +1,18 @@
+=== Testing Validator ===
+
+1. Test with correct metadata (should all pass):
+  output_mode: pass - OK
+  scope: pass - OK
+  filters: pass - OK
+
+2. Test with wrong metadata (should fail):
+  output_mode: fail - got aggregate, want list
+  scope: pass - OK
+  filters: fail - location.include: ['103'] != ['101']
+
+3. Test with null metadata (should not_evaluated):
+  output_mode: not_evaluated - metadata is null
+  scope: not_evaluated - metadata is null
+  filters: not_evaluated - metadata is null
+
+Validator self-test PASSED

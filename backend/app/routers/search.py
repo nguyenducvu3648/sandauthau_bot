@@ -21,6 +21,7 @@ from ..services.deepseek_client import DeepSeekClient
 from ..services.cache_service import CacheService
 from ..services.rag_service import RAGService
 from ..services.search_service_v4 import SearchServiceV4
+from ..services import rule_intent
 from ..services.session_store import SessionStore
 
 router = APIRouter(prefix="/search", tags=["search"])
@@ -230,8 +231,9 @@ async def answer_with_rag(request: AutoSearchRequest):
     # Step 2: Nếu casual → stream casual response
     if intent == "casual":
         async def casual_stream():
-            async for chunk in RAGService.generate_casual_response(request.query):
-                yield f"data: {json.dumps({'type': 'chunk', 'content': chunk})}\n\n"
+            history = SessionStore.get_history(request.session_id)
+            async for chunk in RAGService.generate_casual_response(request.query, history):
+                yield f"data: {json.dumps({'type': 'chunk', 'content': chunk}, ensure_ascii=False)}\n\n"
             yield f"data: {json.dumps({'type': 'done'})}\n\n"
 
         return StreamingResponse(casual_stream(), media_type="text/event-stream")
@@ -314,6 +316,29 @@ async def cache_stats():
     """Get cache statistics."""
     return CacheService.get_cache_stats()
 
+def _describe_filters(filters: dict) -> list[str]:
+    """Điều kiện đã áp dụng, dạng chữ cho user đọc (banner 'Đang lọc: ...')."""
+    out = []
+    loc = (filters or {}).get("location") or {}
+    if loc.get("include"):
+        from ..services.location_service import LocationService
+        names = {LocationService.get_province_name(c) for c in loc["include"]}
+        names.discard(None)
+        out.append(f"địa điểm: {', '.join(sorted(names))}" if names
+                   else f"mã tỉnh: {', '.join(loc['include'])}")
+    if filters.get("year"):
+        out.append(f"năm {filters['year']}")
+    if filters.get("price_min"):
+        out.append(f"giá ≥ {filters['price_min'] / 1e9:.3g} tỷ")
+    if filters.get("price_max"):
+        out.append(f"giá ≤ {filters['price_max'] / 1e9:.3g} tỷ")
+    if filters.get("status") == "open":
+        out.append("đang mở thầu")
+    elif filters.get("status") == "closed":
+        out.append("đã đóng thầu")
+    return out
+
+
 @router.post("/v4", response_model=SearchResponse)
 async def search_v4(request: AutoSearchRequest):
     """
@@ -375,17 +400,41 @@ async def search_v4_with_answer(request: AutoSearchRequest):
         - citations: formatted citations
         - done: completion signal
     """
-    start = time.time()
-
-    # Load session
-    session = SessionStore.get(request.session_id) if request.session_id else {}
+    session_id = request.session_id
+    session = SessionStore.get(session_id) if session_id else {}
+    history = SessionStore.get_history(session_id)
 
     # Step 1: Execute V4 search
     result = await search_service_v4.search(
         query=request.query,
-        session_id=request.session_id or "anonymous",
+        session_id=session_id or "anonymous",
         session=session
     )
+
+    SessionStore.add_turn(session_id, "user", request.query)
+
+    # Casual: LLM trả lời trực tiếp, không có docs
+    if result.method == "casual":
+        async def casual_stream():
+            yield f"data: {json.dumps({'type': 'metadata', 'took_ms': result.took_ms, 'total_docs': 0, 'method': 'casual', 'docs': []}, ensure_ascii=False)}\n\n"
+
+            answer = []
+            async for chunk in RAGService.generate_casual_response(request.query, history):
+                answer.append(chunk)
+                yield f"data: {json.dumps({'type': 'chunk', 'content': chunk}, ensure_ascii=False)}\n\n"
+
+            SessionStore.add_turn(session_id, "assistant", "".join(answer))
+            yield f"data: {json.dumps({'type': 'done'})}\n\n"
+
+        return StreamingResponse(casual_stream(), media_type="text/event-stream")
+
+    # Câu tham chiếu hỏi 1 thuộc tính của 1 gói ("gói đó đóng thầu khi nào?")
+    # -> ghép câu từ DB, bỏ hẳn lời gọi LLM (7-12s -> ~0ms).
+    template = None
+    if result.method == "reference" and len(result.bids) == 1:
+        attr = rule_intent.detect_attribute(request.query)
+        if attr:
+            template = RAGService.answer_attribute(attr, result.bids[0])
 
     # Step 2: Stream RAG answer
     async def rag_stream():
@@ -408,16 +457,44 @@ async def search_v4_with_answer(request: AutoSearchRequest):
             "took_ms": result.took_ms,
             "total_docs": result.total,
             "method": result.method,
-            "docs": docs_serialized
+            "docs": docs_serialized,
+            "degraded": result.degraded,
+            "unapplied": result.unapplied,
+            "intent_source": result.intent_source,
+            "filters_applied": _describe_filters(result.filters_applied),
         }
+
+        # Thêm analysis fields cho test harness (spec Agent_Test_Request_V4_Sessions.md mục 3.3)
+        if result._debug_intent:
+            metadata.update({
+                "output_mode": result._debug_intent.get("output_mode"),
+                "scope": result._debug_intent.get("scope"),
+                "topic": result._debug_intent.get("topic"),
+                "filters": result._debug_intent.get("filters"),
+                "sort": result._debug_intent.get("sort"),
+                "fast_path": result.method == "code_lookup",
+                "focus_rank": session.get("focus_rank") if session else None,
+            })
         yield f"data: {json.dumps(metadata, ensure_ascii=False)}\n\n"
 
-        # Stream answer chunks
-        try:
-            async for chunk in RAGService.generate_answer(request.query, result.bids[:15]):
-                yield f"data: {json.dumps({'type': 'chunk', 'content': chunk}, ensure_ascii=False)}\n\n"
-        except Exception as e:
-            yield f"data: {json.dumps({'type': 'error', 'content': str(e)}, ensure_ascii=False)}\n\n"
+        answer = []
+        if template:
+            answer.append(template)
+            yield f"data: {json.dumps({'type': 'chunk', 'content': template}, ensure_ascii=False)}\n\n"
+        else:
+            try:
+                async for chunk in RAGService.generate_answer(request.query, result.bids[:15], history):
+                    answer.append(chunk)
+                    yield f"data: {json.dumps({'type': 'chunk', 'content': chunk}, ensure_ascii=False)}\n\n"
+            except Exception as e:
+                yield f"data: {json.dumps({'type': 'error', 'content': str(e)}, ensure_ascii=False)}\n\n"
+
+        # Hạ cấp trung thực: nói rõ điều kiện chưa áp được
+        if result.degraded and result.clarification:
+            answer.append(result.clarification)
+            yield f"data: {json.dumps({'type': 'chunk', 'content': chr(10)*2 + result.clarification}, ensure_ascii=False)}\n\n"
+
+        SessionStore.add_turn(session_id, "assistant", "".join(answer))
 
         # Send citations
         citations = RAGService.format_citations(result.bids[:15])

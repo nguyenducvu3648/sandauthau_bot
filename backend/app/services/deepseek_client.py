@@ -13,28 +13,32 @@ class DeepSeekClient:
     @classmethod
     def get_client(cls) -> httpx.AsyncClient:
         if cls._instance is None:
-            # Chọn provider
-            provider = settings.LLM_PROVIDER.lower()
-
-            if provider == "claude":
-                headers = {
-                    "x-api-key": settings.CLAUDE_API_KEY,
-                    "anthropic-version": "2023-06-01",
-                    "content-type": "application/json"
-                }
-            elif provider == "openai":
-                headers = {
-                    "Authorization": f"Bearer {settings.OPENAI_API_KEY}",
-                    "Content-Type": "application/json"
-                }
-            else:  # deepseek
-                headers = {
-                    "Authorization": f"Bearer {settings.DEEPSEEK_API_KEY}",
-                    "Content-Type": "application/json"
-                }
-
-            cls._instance = httpx.AsyncClient(timeout=30.0, headers=headers)
+            cls._instance = cls._get_client_for(settings.LLM_PROVIDER)
         return cls._instance
+
+    @classmethod
+    def _get_client_for(cls, provider: str) -> httpx.AsyncClient:
+        """Tạo client cho provider cụ thể."""
+        provider = provider.lower()
+
+        if provider == "claude":
+            headers = {
+                "x-api-key": settings.CLAUDE_API_KEY,
+                "anthropic-version": "2023-06-01",
+                "content-type": "application/json"
+            }
+        elif provider == "openai":
+            headers = {
+                "Authorization": f"Bearer {settings.OPENAI_API_KEY}",
+                "Content-Type": "application/json"
+            }
+        else:  # deepseek
+            headers = {
+                "Authorization": f"Bearer {settings.DEEPSEEK_API_KEY}",
+                "Content-Type": "application/json"
+            }
+
+        return httpx.AsyncClient(timeout=30.0, headers=headers)
 
     @classmethod
     async def close(cls):
@@ -48,11 +52,17 @@ class DeepSeekClient:
         messages: list[Dict[str, str]],
         temperature: Optional[float] = None,
         max_tokens: Optional[int] = None,
-        response_format: Optional[str] = None
+        response_format: Optional[str] = None,
+        provider_override: Optional[str] = None
     ) -> str:
         """Gọi LLM API."""
-        client = cls.get_client()
-        provider = settings.LLM_PROVIDER.lower()
+        provider = (provider_override or settings.LLM_PROVIDER).lower()
+
+        # Provider khác chính -> tạo client riêng
+        if provider_override and provider_override != settings.LLM_PROVIDER:
+            client = cls._get_client_for(provider)
+        else:
+            client = cls.get_client()
 
         # Chuyển messages sang prompt
         prompt_parts = []

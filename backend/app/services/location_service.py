@@ -12,8 +12,8 @@ class LocationService:
     @classmethod
     def _load_provinces(cls):
         if cls._provinces is None:
-            # provinces_v2.json: {name: {codes: [..], aliases: [..], search_keys: [..]}}
-            path = os.path.join(os.path.dirname(__file__), "..", "..", "config", "provinces_v2.json")
+            # provinces_34.json: 34 tỉnh sau sát nhập với mapping codes cũ + mới
+            path = os.path.join(os.path.dirname(__file__), "..", "..", "config", "provinces_34.json")
             with open(path, "r", encoding="utf-8") as f:
                 cls._provinces = json.load(f)
         return cls._provinces

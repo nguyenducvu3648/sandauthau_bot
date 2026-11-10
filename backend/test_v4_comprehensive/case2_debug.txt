@@ -1,0 +1,4 @@
+Query: thêm điều kiện năm 2024
+Expected scope: continuation
+Actual metadata:
+null

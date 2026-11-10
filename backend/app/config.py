@@ -48,7 +48,11 @@ class Settings(BaseSettings):
     RANK_WEIGHT_EXACT: float = 0.15
 
     # LLM config - mặc định DeepSeek, custom được
-    LLM_PROVIDER: str = "deepseek"  # deepseek|claude|openai
+    LLM_PROVIDER: str = "deepseek"  # deepseek|claude|openai|anthropic
+
+    # Hedging - provider dự phòng
+    HEDGE_PROVIDER: str = "claude"
+    HEDGE_DELAY_MS: int = 2500
 
     # DeepSeek
     DEEPSEEK_API_KEY: str = ""

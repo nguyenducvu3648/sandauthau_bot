@@ -1,0 +1,3 @@
+Running case 1/51...
+
+Report written to analysis_report.txt

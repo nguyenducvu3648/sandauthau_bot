@@ -1,0 +1,58 @@
+{"query": "xây dựng cầu vượt", "cat": "specific_construction", "expected": {"topic": "xây dựng cầu vượt", "method": "hybrid"}}
+{"query": "cải tạo nâng cấp hệ thống cấp thoát nước", "cat": "paraphrase_infrastructure", "expected": {"topic": "hệ thống cấp thoát nước", "drift_max": 0.3}}
+{"query": "trang thiet bi benh vien", "cat": "no_diacritics", "expected": {"topic": "trang thiết bị bệnh viện"}}
+{"query": "mua sam may tinh van phong", "cat": "no_diacritics", "expected": {"topic": "mua sắm máy tính văn phòng"}}
+{"query": "vac xin", "cat": "typo_medical", "expected": {"topic": "vắc xin"}}
+{"query": "thiet bi PCCC", "cat": "acronym_mixed", "expected": {"topic": "thiết bị PCCC"}}
+{"query": "thuoc dieu tri ung thu", "cat": "rare_medical", "expected": {"topic": "thuốc điều trị ung thư", "total": ">0"}}
+{"query": "thiết bị siêu âm 4D", "cat": "rare_technical", "expected": {"topic": "thiết bị siêu âm", "total": ">0"}}
+{"query": "xây dựng nhà máy xử lý rác thải sinh hoạt công suất 500 tấn/ngày", "cat": "very_long_query", "expected": {"topic": "nhà máy xử lý rác thải"}}
+{"query": "LED", "cat": "very_short_acronym", "expected": {"topic": "LED", "recall_min": 0.4}}
+{"query": "máy", "cat": "very_short_generic", "expected": {"needs_clarification": true}}
+{"query": "xây sân bay quốc tế ở Cà Mau dưới 100 triệu", "cat": "impossible_constraint", "expected": {"total": 0, "no_silent_relaxation": true}}
+{"query": "xây dựng cầu không phải cầu treo", "cat": "negation_category", "expected": {"topic": "xây dựng cầu", "filters": {"exclude_phrase": "cầu treo"}}}
+{"query": "thiết bị y tế không phải tiêu hao", "cat": "negation_subtype", "expected": {"topic": "thiết bị y tế", "filters": {"exclude_phrase": "tiêu hao"}}}
+{"query": "xây mới hoàn toàn không sửa chữa", "cat": "negation_emphasis", "expected": {"topic": "xây mới", "filters": {"exclude_phrase": "sửa chữa"}}}
+{"query": "xây dựng ở Hà Nội nhưng không phải nội thành", "cat": "negation_within_location", "expected": {"filters": {"location": {"include": ["101"]}, "exclude_phrase": "nội thành"}}}
+{"query": "IoT", "cat": "english_acronym", "expected": {"topic": "IoT"}}
+{"query": "CCTV giám sát", "cat": "acronym_plus_keyword", "expected": {"topic": "CCTV giám sát"}}
+{"query": "hệ thống ERP", "cat": "erp_system", "expected": {"topic": "ERP"}}
+{"query": "phần mềm CRM", "cat": "software_acronym", "expected": {"topic": "CRM"}}
+{"query": "xây dựng và sửa chữa", "cat": "multi_intent_and", "expected": {"topic": "xây dựng sửa chữa"}}
+{"query": "mua sắm hoặc thuê thiết bị", "cat": "multi_intent_or", "expected": {"needs_clarification": true}}
+{"query": "tư vấn giám sát thi công xây lắp", "cat": "multi_phase", "expected": {"topic": "tư vấn giám sát thi công xây lắp"}}
+{"query": "xây dựng trường học mầm non", "cat": "nested_category", "expected": {"topic": "xây dựng trường học mầm non"}}
+{"query": "thuê xe ô tô phục vụ công tác", "cat": "service_rental", "expected": {"topic": "thuê xe"}}
+{"query": "dịch vụ bảo vệ", "cat": "service_security", "expected": {"topic": "dịch vụ bảo vệ"}}
+{"query": "ISO 9001", "cat": "standard_code", "expected": {"topic": "ISO 9001", "total": ">0"}}
+{"query": "TCVN 5574", "cat": "vietnamese_standard", "expected": {"topic": "TCVN", "total": ">=0"}}
+{"query": "gạch ốp lát ceramic", "cat": "material_specific", "expected": {"topic": "gạch ốp lát"}}
+{"query": "xi măng PCB40", "cat": "material_grade", "expected": {"topic": "xi măng"}}
+{"query": "thép D10", "cat": "material_size", "expected": {"topic": "thép"}}
+{"query": "cát vàng hạt trung", "cat": "material_property", "expected": {"topic": "cát"}}
+{"query": "thi công lắp đặt điện", "cat": "installation", "expected": {"topic": "thi công lắp đặt điện"}}
+{"query": "bảo trì bảo dưỡng", "cat": "maintenance", "expected": {"topic": "bảo trì bảo dưỡng"}}
+{"query": "sửa chữa định kỳ", "cat": "periodic_maintenance", "expected": {"topic": "sửa chữa"}}
+{"query": "nâng cấp mở rộng", "cat": "upgrade", "expected": {"topic": "nâng cấp mở rộng"}}
+{"query": "xây dựng đường liên xã", "cat": "rural_road", "expected": {"topic": "xây dựng đường"}}
+{"query": "nạo vét kênh mương", "cat": "irrigation", "expected": {"topic": "nạo vét kênh mương"}}
+{"query": "cầu dân sinh", "cat": "rural_bridge", "expected": {"topic": "cầu"}}
+{"query": "hệ thống tưới tiêu", "cat": "irrigation_system", "expected": {"topic": "hệ thống tưới tiêu"}}
+{"query": "laptop Dell core i5", "cat": "brand_spec", "expected": {"topic": "laptop Dell"}}
+{"query": "máy photocopy Ricoh", "cat": "brand_product", "expected": {"topic": "máy photocopy"}}
+{"query": "máy lạnh Daikin inverter", "cat": "brand_tech", "expected": {"topic": "máy lạnh"}}
+{"query": "xe cứu thương Mercedes", "cat": "vehicle_brand", "expected": {"topic": "xe cứu thương"}}
+{"query": "cung cấp và lắp đặt hệ thống điều hòa trung tâm VRV cho trụ sở UBND", "cat": "complex_full", "expected": {"topic": "hệ thống điều hòa trung tâm"}}
+{"query": "mua sắm trang thiết bị y tế cho Trung tâm Y tế huyện bao gồm máy xét nghiệm sinh hóa tự động", "cat": "complex_with_detail", "expected": {"topic": "trang thiết bị y tế"}}
+{"query": "tư vấn thiết kế bản vẽ thi công và dự toán xây dựng công trình cầu qua suối", "cat": "consulting_multi_phase", "expected": {"topic": "tư vấn thiết kế xây dựng cầu"}}
+{"query": "xây dựng trường mầm non 2 tầng 6 phòng học kèm nhà bếp và nhà vệ sinh", "cat": "construction_detailed_spec", "expected": {"topic": "xây dựng trường mầm non"}}
+{"query": "xd", "cat": "extreme_short_abbrev", "expected": {"needs_clarification": true}}
+{"query": "cầu", "cat": "extreme_short_generic", "expected": {"topic": "cầu", "asks_clarification_optional": true}}
+{"query": "xây dựng ở các tỉnh miền núi phía Bắc", "cat": "multi_province_region", "expected": {"topic": "xây dựng", "filters": {"location_region": "miền núi phía Bắc"}}}
+{"query": "thiết bị y tế tại các bệnh viện tuyến huyện", "cat": "facility_type_filter", "expected": {"topic": "thiết bị y tế"}}
+{"query": "gói thầu xây dựng từ nguồn vốn ODA", "cat": "funding_source", "expected": {"topic": "xây dựng", "filters": {"funding": "ODA"}}}
+{"query": "dự án trọng điểm quốc gia", "cat": "project_priority", "expected": {"topic": "dự án", "filters": {"priority": "quốc gia"}}}
+{"query": "mua sắm máy tính cho trường học vùng cao", "cat": "beneficiary_context", "expected": {"topic": "mua sắm máy tính"}}
+{"query": "xây dựng cơ sở hạ tầng phục vụ đồng bào dân tộc thiểu số", "cat": "target_population", "expected": {"topic": "xây dựng cơ sở hạ tầng"}}
+{"query": "gói thầu xây dựng cầu treo Bắc Giang và cầu bê tông Bắc Ninh", "cat": "multi_entity_mixed", "expected": {"needs_clarification": true, "clarification_asks_split_or_both": true}}
+{"query": "thiết bị y tế năm 2023 2024 2025", "cat": "multi_year", "expected": {"filters": {"year": [2023, 2024, 2025]}}}

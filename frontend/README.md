@@ -16,10 +16,10 @@ UI đơn giản để test backend Tender Search.
 
 ```bash
 cd frontend
-python -m http.server 3000
+python -m http.server 3001
 ```
 
-Mở: http://localhost:3000
+Mở: http://localhost:3001
 
 ### Option 2: Mở trực tiếp file
 

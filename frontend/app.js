@@ -1,99 +1,53 @@
 // API Base URL
 const API_URL = 'http://localhost:8000';
 
-// Generate session ID
-const SESSION_ID = 'session_' + Math.random().toString(36).substr(2, 9);
+// Session ID
+let SESSION_ID = newSessionId();
 document.getElementById('sessionId').textContent = SESSION_ID;
 
-// Query input
 const queryInput = document.getElementById('queryInput');
+const chatPanel = document.getElementById('chatPanel');
+const sendBtn = document.getElementById('sendBtn');
+
 queryInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') {
-        searchAuto();
-    }
+    if (e.key === 'Enter' && !sending) sendMessage();
 });
 
-// Global state
-let lastSearchResults = null;
-let lastQuery = '';
+let sending = false;
+let turnCount = 0;
 
-// V4 Search
-async function searchAuto() {
-    const query = queryInput.value.trim();
-    if (!query) {
-        alert('Vui lòng nhập câu hỏi');
-        return;
-    }
-
-    lastQuery = query;
-
-    // Show loading
-    showDocsLoading();
-    clearAnswer();
-
-    try {
-        const response = await fetch(`${API_URL}/search/v4`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                query: query,
-                top_k: 10,
-                session_id: SESSION_ID
-            })
-        });
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const data = await response.json();
-        lastSearchResults = data;
-        renderDocs(data);
-    } catch (error) {
-        console.error('Search error:', error);
-        showDocsError(error.message);
-    }
+function newSessionId() {
+    return 'session_' + Math.random().toString(36).slice(2, 11);
 }
 
-// V4 Search với RAG Answer (streaming)
-async function searchWithAnswer() {
+// Gửi 1 lượt chat. Backend tự quyết cách search dựa trên câu hỏi.
+async function sendMessage() {
     const query = queryInput.value.trim();
-    if (!query) {
-        alert('Vui lòng nhập câu hỏi');
-        return;
-    }
+    if (!query || sending) return;
 
-    lastQuery = query;
+    sending = true;
+    sendBtn.disabled = true;
+    queryInput.value = '';
 
-    // Show loading
+    appendUserTurn(query);
+    const turn = appendAssistantTurn();
+    setChatStatus('<span class="loading"><span class="spinner"></span> Đang tìm...</span>');
     showDocsLoading();
-    showAnswerLoading();
+
+    let answerText = '';
 
     try {
         const response = await fetch(`${API_URL}/search/v4/answer`, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                query: query,
-                top_k: 10,
-                session_id: SESSION_ID
-            })
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query, top_k: 10, session_id: SESSION_ID })
         });
 
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-        // Read SSE stream
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
         let buffer = '';
-        let answerText = '';
-        let metadata = null;
 
         while (true) {
             const { done, value } = await reader.read();
@@ -101,95 +55,172 @@ async function searchWithAnswer() {
 
             buffer += decoder.decode(value, { stream: true });
             const lines = buffer.split('\n');
-            buffer = lines.pop(); // Keep incomplete line
+            buffer = lines.pop();
 
             for (const line of lines) {
-                if (line.startsWith('data: ')) {
-                    const data = JSON.parse(line.slice(6));
+                if (!line.startsWith('data: ')) continue;
 
-                    if (data.type === 'metadata') {
-                        metadata = data;
-                        // Render docs từ V4 metadata
-                        renderDocsFromV4Metadata(metadata);
-                    } else if (data.type === 'chunk') {
-                        answerText += data.content;
-                        renderAnswer(answerText, false);
-                    } else if (data.type === 'citations') {
-                        answerText += '\n\n' + data.content;
-                        renderAnswer(answerText, true);
-                    } else if (data.type === 'done') {
-                        renderAnswer(answerText, true);
-                    }
+                let data;
+                try {
+                    data = JSON.parse(line.slice(6));
+                } catch {
+                    continue;  // chunk SSE chưa trọn vẹn
+                }
+
+                if (data.type === 'metadata') {
+                    renderDocs(data);
+                    setTurnMeta(turn, data);
+                    setChatStatus('<span class="loading"><span class="spinner"></span> Đang trả lời...</span>');
+                } else if (data.type === 'chunk') {
+                    answerText += data.content;
+                    renderBubble(turn, answerText, false);
+                } else if (data.type === 'citations') {
+                    answerText += '\n' + data.content;
+                    renderBubble(turn, answerText, true);
+                } else if (data.type === 'error') {
+                    answerText += `\n\n⚠️ ${data.content}`;
+                    renderBubble(turn, answerText, true);
+                } else if (data.type === 'done') {
+                    renderBubble(turn, answerText, true);
                 }
             }
         }
+
+        if (!answerText) renderBubble(turn, '(không có câu trả lời)', true);
+        setChatStatus('');
     } catch (error) {
-        console.error('Answer error:', error);
-        showAnswerError(error.message);
+        console.error('Chat error:', error);
+        renderBubble(turn, `⚠️ Lỗi: ${error.message}`, true);
+        setChatStatus('<span style="color: #e74c3c;">✗ Lỗi</span>');
         showDocsError(error.message);
+    } finally {
+        sending = false;
+        sendBtn.disabled = false;
+        queryInput.focus();
     }
 }
 
-// Render docs panel (V4 response)
-function renderDocs(data) {
+// ---- Chat rendering ----
+
+function clearChatEmptyState() {
+    const empty = chatPanel.querySelector('.empty-state');
+    if (empty) chatPanel.innerHTML = '';
+}
+
+function appendUserTurn(text) {
+    clearChatEmptyState();
+    const div = document.createElement('div');
+    div.className = 'turn turn-user';
+    div.innerHTML = `<div class="bubble bubble-user">${escapeHtml(text)}</div>`;
+    chatPanel.appendChild(div);
+    scrollChatToBottom();
+}
+
+function appendAssistantTurn() {
+    clearChatEmptyState();
+    turnCount += 1;
+
+    const div = document.createElement('div');
+    div.className = 'turn turn-assistant';
+    div.innerHTML = `
+        <div class="bubble bubble-assistant" id="bubble-${turnCount}"><span class="cursor"></span></div>
+        <div class="turn-meta" id="meta-${turnCount}"></div>
+    `;
+    chatPanel.appendChild(div);
+    scrollChatToBottom();
+
+    return turnCount;
+}
+
+function renderBubble(turn, text, isDone) {
+    const bubble = document.getElementById(`bubble-${turn}`);
+    if (!bubble) return;
+
+    const formatted = formatAnswer(text);
+    bubble.innerHTML = isDone ? formatted : `${formatted}<span class="cursor"></span>`;
+    scrollChatToBottom();
+}
+
+function setTurnMeta(turn, metadata) {
+    const meta = document.getElementById(`meta-${turn}`);
+    if (!meta) return;
+
+    const method = metadata.method || 'unknown';
+    const color = methodColor(method);
+    const parts = [`<span class="badge" style="background:${color};color:white;">${method}</span>`];
+
+    if (method !== 'casual') {
+        parts.push(`${metadata.total_docs} gói khớp`);
+    }
+    parts.push(`${metadata.took_ms.toFixed(0)}ms`);
+
+    meta.innerHTML = parts.join(' · ');
+}
+
+function methodColor(method) {
+    const colors = {
+        hybrid: '#9b59b6',
+        filter_only: '#f39c12',
+        fastpath: '#3498db',
+        pagination: '#27ae60',
+        casual: '#16a085'
+    };
+    return colors[method] || '#7f8c8d';
+}
+
+function formatAnswer(text) {
+    return escapeHtml(text)
+        .replace(/\[(\d+)\]/g, '<span class="citation">[$1]</span>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br>');
+}
+
+function setChatStatus(html) {
+    document.getElementById('chatStatus').innerHTML = html;
+}
+
+function scrollChatToBottom() {
+    chatPanel.scrollTop = chatPanel.scrollHeight;
+}
+
+// ---- Docs panel (lượt hiện tại) ----
+
+function renderDocs(metadata) {
     const panel = document.getElementById('docsPanel');
     const count = document.getElementById('docsCount');
+    const docs = metadata.docs || [];
 
-    if (!data || !data.results || data.results.length === 0) {
+    if (docs.length === 0) {
+        const msg = metadata.method === 'casual'
+            ? 'Câu hỏi này không cần tra dữ liệu gói thầu'
+            : 'Không tìm thấy gói thầu phù hợp';
         panel.innerHTML = `
             <div class="empty-state">
-                <div class="empty-state-icon">🔍</div>
-                <p>Không tìm thấy kết quả phù hợp</p>
+                <div class="empty-state-icon">${metadata.method === 'casual' ? '💬' : '🔍'}</div>
+                <p>${msg}</p>
             </div>
         `;
         count.textContent = '0 results';
         return;
     }
 
-    // Metadata V4
-    let metadataHtml = '<div class="metadata">';
-    metadataHtml += `<div class="metadata-row"><span class="metadata-label">Query:</span><span class="metadata-value">${escapeHtml(data.query)}</span></div>`;
-    metadataHtml += `<div class="metadata-row"><span class="metadata-label">Total matched:</span><span class="metadata-value">${data.total} docs</span></div>`;
-    metadataHtml += `<div class="metadata-row"><span class="metadata-label">Returned:</span><span class="metadata-value">${data.results.length} bids</span></div>`;
-    metadataHtml += `<div class="metadata-row"><span class="metadata-label">Latency:</span><span class="metadata-value">${data.took_ms.toFixed(0)}ms</span></div>`;
+    let html = '<div class="metadata">';
+    html += `<div class="metadata-row"><span class="metadata-label">Total matched:</span><span class="metadata-value">${metadata.total_docs}</span></div>`;
+    html += `<div class="metadata-row"><span class="metadata-label">Latency:</span><span class="metadata-value">${metadata.took_ms.toFixed(0)}ms</span></div>`;
+    html += `<div class="metadata-row"><span class="metadata-label">Method:</span><span class="badge" style="background:${methodColor(metadata.method)};color:white;">${metadata.method}</span></div>`;
+    html += '</div>';
 
-    // Method used
-    if (data.method) {
-        const methodColor = data.method === 'hybrid' ? '#9b59b6' : data.method === 'filter_only' ? '#f39c12' : '#3498db';
-        metadataHtml += `<div class="metadata-row"><span class="metadata-label">Method:</span><span class="badge" style="background: ${methodColor}; color: white;">${data.method}</span></div>`;
-    }
-
-    // Timing breakdown
-    if (data.timings) {
-        metadataHtml += `<div class="metadata-row"><span class="metadata-label">Timing:</span><span class="metadata-value">`;
-        if (data.timings.llm_analysis) metadataHtml += `LLM ${data.timings.llm_analysis.toFixed(0)}ms · `;
-        if (data.timings.search) metadataHtml += `Search ${data.timings.search.toFixed(0)}ms · `;
-        if (data.timings.rerank) metadataHtml += `Rerank ${data.timings.rerank.toFixed(0)}ms`;
-        metadataHtml += `</span></div>`;
-    }
-
-    metadataHtml += '</div>';
-
-    // Docs
-    let docsHtml = metadataHtml;
-    data.results.forEach((doc, idx) => {
-        docsHtml += renderDocItem(doc, idx + 1);
+    docs.forEach((doc, idx) => {
+        html += renderDocItem(doc, idx + 1);
     });
 
-    panel.innerHTML = docsHtml;
-    count.textContent = `${data.results.length} / ${data.total} results`;
+    panel.innerHTML = html;
+    count.textContent = `${docs.length} / ${metadata.total_docs} results`;
 }
 
-// Render single doc (V4 response)
 function renderDocItem(doc, rank) {
-    const price = doc.bid_price
-        ? formatPrice(doc.bid_price)
-        : 'Chưa có thông tin';
-
-    const location = doc.locations && doc.locations.length > 0
-        ? formatLocation(doc.locations)
-        : 'N/A';
-
+    const price = doc.bid_price ? formatPrice(doc.bid_price) : 'Chưa có thông tin';
+    const location = formatLocation(doc.locations);
     const score = doc.score ? doc.score.toFixed(3) : 'N/A';
 
     return `
@@ -202,159 +233,23 @@ function renderDocItem(doc, rank) {
             <div class="doc-field"><strong>Đơn vị:</strong> ${escapeHtml(doc.procuring_entity || 'N/A')}</div>
             <div class="doc-field"><strong>Giá trị:</strong> ${price}</div>
             <div class="doc-field"><strong>Địa điểm:</strong> ${location}</div>
-            <div class="doc-field"><strong>Ngày đóng thầu:</strong> ${doc.bidCloseDate ? formatDate(doc.bidCloseDate) : 'N/A'}</div>
-            <div class="doc-field"><strong>Ngày mở thầu:</strong> ${doc.bidOpenDate ? formatDate(doc.bidOpenDate) : 'N/A'}</div>
+            <div class="doc-field"><strong>Ngày mở thầu:</strong> ${formatDate(doc.bidOpenDate)}</div>
+            <div class="doc-field"><strong>Ngày đóng thầu:</strong> ${formatDate(doc.bidCloseDate)}</div>
         </div>
     `;
 }
 
-// Format date helper
-function formatDate(dateStr) {
-    if (!dateStr) return 'N/A';
-    try {
-        const date = new Date(dateStr);
-        return date.toLocaleDateString('vi-VN');
-    } catch {
-        return dateStr;
-    }
-}
-
-// Render docs từ V4 streaming metadata
-function renderDocsFromV4Metadata(metadata) {
-    const panel = document.getElementById('docsPanel');
-    const count = document.getElementById('docsCount');
-
-    let html = '<div class="metadata">';
-    html += `<div class="metadata-row"><span class="metadata-label">Total matched:</span><span class="metadata-value">${metadata.total_docs}</span></div>`;
-    html += `<div class="metadata-row"><span class="metadata-label">Latency:</span><span class="metadata-value">${metadata.took_ms.toFixed(0)}ms</span></div>`;
-
-    if (metadata.method) {
-        const methodColor = metadata.method === 'hybrid' ? '#9b59b6' : metadata.method === 'filter_only' ? '#f39c12' : '#3498db';
-        html += `<div class="metadata-row"><span class="metadata-label">Method:</span><span class="badge" style="background: ${methodColor}; color: white;">${metadata.method}</span></div>`;
-    }
-
-    html += '</div>';
-
-    // Render docs nếu có
-    if (metadata.docs && metadata.docs.length > 0) {
-        metadata.docs.forEach((doc, idx) => {
-            html += renderDocItem(doc, idx + 1);
-        });
-        count.textContent = `${metadata.docs.length} / ${metadata.total_docs} results`;
-    } else {
-        html += '<p style="color: #7f8c8d; font-size: 14px; margin-top: 10px;">📄 Đang tải chi tiết gói thầu...</p>';
-        count.textContent = `${metadata.total_docs} results`;
-    }
-
-    panel.innerHTML = html;
-}
-
-// Render docs từ streaming metadata (V2 - deprecated)
-function renderDocsFromMetadata(metadata) {
-    const panel = document.getElementById('docsPanel');
-    const count = document.getElementById('docsCount');
-
-    let html = '<div class="metadata">';
-    html += `<div class="metadata-row"><span class="metadata-label">Total docs:</span><span class="metadata-value">${metadata.total_docs}</span></div>`;
-    html += `<div class="metadata-row"><span class="metadata-label">Latency:</span><span class="metadata-value">${metadata.took_ms.toFixed(0)}ms</span></div>`;
-
-    if (metadata.intent) {
-        html += `<div class="metadata-row"><span class="metadata-label">Intent:</span><span class="badge badge-intent">${metadata.intent}</span></div>`;
-    }
-
-    if (metadata.methods && metadata.methods.length > 0) {
-        html += `<div class="metadata-row"><span class="metadata-label">Methods:</span><span>`;
-        metadata.methods.forEach(m => {
-            html += `<span class="badge badge-method">${m}</span>`;
-        });
-        html += `</span></div>`;
-    }
-
-    if (metadata.filters && Object.keys(metadata.filters).length > 0) {
-        html += `<div class="metadata-row"><span class="metadata-label">Filters:</span><span>`;
-        for (const [key, value] of Object.entries(metadata.filters)) {
-            html += `<span class="badge badge-filter">${key}: ${value}</span>`;
-        }
-        html += `</span></div>`;
-    }
-
-    html += '</div>';
-
-    // Render docs nếu có
-    if (metadata.docs && metadata.docs.length > 0) {
-        metadata.docs.forEach((doc, idx) => {
-            html += renderDocItem(doc, idx + 1);
-        });
-    } else {
-        html += '<p style="color: #7f8c8d; font-size: 14px; margin-top: 10px;">📄 Đang tải chi tiết gói thầu từ RAG answer...</p>';
-    }
-
-    panel.innerHTML = html;
-    count.textContent = `${metadata.total_docs} docs`;
-}
-
-// Render answer panel
-function renderAnswer(text, isDone) {
-    const panel = document.getElementById('answerPanel');
-    const status = document.getElementById('answerStatus');
-
-    // Simple formatting: preserve line breaks, format citations
-    const formatted = text
-        .split('\n')
-        .map(line => {
-            // Format citations [1], [2], etc.
-            line = line.replace(/\[(\d+)\]/g, '<span class="citation">[$1]</span>');
-            // Bold **text**
-            line = line.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-            return line;
-        })
-        .join('<br>');
-
-    panel.innerHTML = `<div class="answer-box">${formatted}</div>`;
-
-    if (isDone) {
-        status.innerHTML = '<span style="color: #27ae60;">✓ Hoàn thành</span>';
-    } else {
-        status.innerHTML = '<span class="loading"><span class="spinner"></span> Đang trả lời...</span>';
-    }
-
-    // Auto scroll to bottom
-    panel.scrollTop = panel.scrollHeight;
-}
-
-// Show loading states
 function showDocsLoading() {
-    const panel = document.getElementById('docsPanel');
-    panel.innerHTML = `
+    document.getElementById('docsPanel').innerHTML = `
         <div class="empty-state">
-            <div class="loading">
-                <span class="spinner"></span>
-                Đang tìm kiếm...
-            </div>
+            <div class="loading"><span class="spinner"></span> Đang tìm kiếm...</div>
         </div>
     `;
     document.getElementById('docsCount').textContent = 'Loading...';
 }
 
-function showAnswerLoading() {
-    const panel = document.getElementById('answerPanel');
-    const status = document.getElementById('answerStatus');
-
-    panel.innerHTML = `
-        <div class="empty-state">
-            <div class="loading">
-                <span class="spinner"></span>
-                Đang tạo câu trả lời...
-            </div>
-        </div>
-    `;
-    status.innerHTML = '<span class="loading"><span class="spinner"></span> Đang xử lý...</span>';
-}
-
-// Show errors
 function showDocsError(message) {
-    const panel = document.getElementById('docsPanel');
-    panel.innerHTML = `
+    document.getElementById('docsPanel').innerHTML = `
         <div class="empty-state">
             <div class="empty-state-icon">⚠️</div>
             <p style="color: #e74c3c;">Lỗi: ${escapeHtml(message)}</p>
@@ -363,61 +258,45 @@ function showDocsError(message) {
     document.getElementById('docsCount').textContent = 'Error';
 }
 
-function showAnswerError(message) {
-    const panel = document.getElementById('answerPanel');
-    const status = document.getElementById('answerStatus');
+// ---- Reset ----
 
-    panel.innerHTML = `
+async function resetChat() {
+    const old = SESSION_ID;
+    SESSION_ID = newSessionId();
+    document.getElementById('sessionId').textContent = SESSION_ID;
+    turnCount = 0;
+
+    chatPanel.innerHTML = `
         <div class="empty-state">
-            <div class="empty-state-icon">⚠️</div>
-            <p style="color: #e74c3c;">Lỗi: ${escapeHtml(message)}</p>
+            <div class="empty-state-icon">💭</div>
+            <p>Hỏi tôi về gói thầu, hoặc bất cứ điều gì</p>
         </div>
     `;
-    status.innerHTML = '<span style="color: #e74c3c;">✗ Lỗi</span>';
-}
-
-// Clear results
-function clearResults() {
-    queryInput.value = '';
-    lastSearchResults = null;
-    lastQuery = '';
-    clearDocs();
-    clearAnswer();
-}
-
-function clearDocs() {
-    const panel = document.getElementById('docsPanel');
-    panel.innerHTML = `
+    document.getElementById('docsPanel').innerHTML = `
         <div class="empty-state">
             <div class="empty-state-icon">📭</div>
             <p>Chưa có kết quả tìm kiếm</p>
         </div>
     `;
     document.getElementById('docsCount').textContent = '0 results';
-}
+    setChatStatus('');
+    queryInput.value = '';
+    queryInput.focus();
 
-function clearAnswer() {
-    const panel = document.getElementById('answerPanel');
-    const status = document.getElementById('answerStatus');
-
-    panel.innerHTML = `
-        <div class="empty-state">
-            <div class="empty-state-icon">💭</div>
-            <p>Chưa có câu trả lời</p>
-        </div>
-    `;
-    status.textContent = '';
-}
-
-// Utilities
-function formatPrice(price) {
-    if (price >= 1_000_000_000) {
-        return `${(price / 1_000_000_000).toFixed(1)} tỷ VNĐ`;
-    } else if (price >= 1_000_000) {
-        return `${(price / 1_000_000).toFixed(0)} triệu VNĐ`;
-    } else {
-        return `${price.toLocaleString('vi-VN')} VNĐ`;
+    // Xoá session cũ ở backend (không chặn UI nếu lỗi)
+    try {
+        await fetch(`${API_URL}/search/cache/clear/${old}`, { method: 'POST' });
+    } catch (e) {
+        console.warn('Clear session failed:', e);
     }
+}
+
+// ---- Utilities ----
+
+function formatPrice(price) {
+    if (price >= 1_000_000_000) return `${(price / 1_000_000_000).toFixed(1)} tỷ VNĐ`;
+    if (price >= 1_000_000) return `${(price / 1_000_000).toFixed(0)} triệu VNĐ`;
+    return `${price.toLocaleString('vi-VN')} VNĐ`;
 }
 
 function formatLocation(locations) {
@@ -425,10 +304,19 @@ function formatLocation(locations) {
 
     const names = locations.slice(0, 3).map(loc => {
         if (typeof loc === 'string') return loc;
-        return loc.provinceName || loc.districtName || loc.name || 'N/A';
+        return loc.districtName || loc.wardName || loc.provName || 'N/A';
     });
 
     return names.join(', ');
+}
+
+function formatDate(dateStr) {
+    if (!dateStr) return 'N/A';
+    try {
+        return new Date(dateStr).toLocaleDateString('vi-VN');
+    } catch {
+        return dateStr;
+    }
 }
 
 function escapeHtml(text) {

@@ -1,66 +1,134 @@
 """RAG service - Generate answers from retrieved docs."""
-from typing import List, Dict, Any, AsyncIterator
+import logging
+from datetime import datetime
+from typing import List, Dict, Any, AsyncIterator, Optional
 from .deepseek_client import DeepSeekClient
+
+logger = logging.getLogger(__name__)
+
+WEEKDAYS_VI = [
+    "thứ Hai", "thứ Ba", "thứ Tư", "thứ Năm",
+    "thứ Sáu", "thứ Bảy", "Chủ nhật",
+]
+
+CASUAL_SYSTEM_PROMPT = """Bạn là trợ lý AI của hệ thống tra cứu đấu thầu Việt Nam.
+
+Người dùng đang hỏi một câu xã giao hoặc kiến thức chung, không phải tìm gói thầu.
+Hãy trả lời tự nhiên, thân thiện, ngắn gọn như một người trò chuyện hằng ngày.
+
+Nguyên tắc:
+- Trả lời trực tiếp câu hỏi, không vòng vo, không chào lại nếu người dùng không chào
+- Dùng thông tin ngày/giờ hiện tại được cung cấp bên dưới khi câu hỏi liên quan tới thời gian
+- Nếu được hỏi điều bạn không thể biết (thời tiết thực tế, tin tức mới, thông tin cá nhân),
+  nói thẳng là bạn không có dữ liệu đó thay vì phỏng đoán
+- Không nhắc tới gói thầu trừ khi người dùng hỏi
+- Nếu người dùng hỏi bạn làm được gì: giới thiệu ngắn rằng bạn tra cứu và tư vấn
+  thông tin gói thầu (tìm theo mã, theo lĩnh vực, địa phương, giá trị, thời hạn)
+- Không bịa thông tin"""
+
+ANSWER_SYSTEM_PROMPT = """Bạn là chuyên gia tư vấn đấu thầu, trả lời dựa trên dữ liệu gói thầu được cung cấp.
+
+Nguyên tắc trả lời:
+- Trả lời trực tiếp câu hỏi trước, sau đó mới bổ sung chi tiết
+- Mỗi thông tin lấy từ dữ liệu phải có trích dẫn [1], [2]... theo đúng số thứ tự gói thầu
+- Nêu rõ các con số quan trọng: giá gói thầu, thời hạn đóng/mở thầu, bên mời thầu, địa điểm
+- Khi so sánh nhiều gói, trình bày thành danh sách gạch đầu dòng cho dễ đọc
+- Nếu dữ liệu không đủ để trả lời, nói rõ thiếu gì thay vì suy đoán
+- Tuyệt đối không bịa thông tin không có trong dữ liệu
+- Kết thúc bằng một gợi ý hành động cụ thể, hữu ích cho người dùng
+  (ví dụ: lọc thêm theo địa phương, xem gói sắp đóng thầu, tra mã gói cụ thể)
+- Văn phong chuyên nghiệp nhưng dễ hiểu, không dùng thuật ngữ nếu không cần"""
 
 
 class RAGService:
     """Generate answers with citations from retrieved tender docs."""
 
     @staticmethod
-    async def generate_answer(query: str, docs: List[Dict[str, Any]]) -> AsyncIterator[str]:
+    def _now_context() -> str:
+        """Ngày giờ hiện tại cho LLM (câu hỏi về thời gian)."""
+        now = datetime.now()
+        weekday = WEEKDAYS_VI[now.weekday()]
+        return (
+            f"Thời điểm hiện tại: {weekday}, ngày {now.day} tháng {now.month} "
+            f"năm {now.year}, {now.strftime('%H:%M')} (giờ Việt Nam)."
+        )
+
+    @staticmethod
+    async def generate_casual_response(
+        query: str,
+        history: Optional[List[Dict[str, str]]] = None,
+    ) -> AsyncIterator[str]:
+        """
+        Trả lời câu xã giao / kiến thức chung bằng LLM, không dùng dữ liệu gói thầu.
+
+        Args:
+            query: Câu hỏi của user
+            history: Lịch sử hội thoại [{"role": ..., "content": ...}]
+
+        Yields:
+            Answer text chunks
+        """
+        messages = [
+            {
+                "role": "system",
+                "content": f"{CASUAL_SYSTEM_PROMPT}\n\n{RAGService._now_context()}",
+            }
+        ]
+        messages.extend(history or [])
+        messages.append({"role": "user", "content": query})
+
+        try:
+            async for chunk in DeepSeekClient.chat_stream(messages, max_tokens=500):
+                yield chunk
+        except Exception as e:
+            logger.error(f"[RAG] Casual stream error: {type(e).__name__}: {e}", exc_info=True)
+            yield f"\n\n⚠️ Lỗi LLM: {str(e)}"
+
+    @staticmethod
+    async def generate_answer(
+        query: str,
+        docs: List[Dict[str, Any]],
+        history: Optional[List[Dict[str, str]]] = None,
+    ) -> AsyncIterator[str]:
         """
         Stream answer chunks với citations.
 
         Args:
             query: User query
             docs: Top-k retrieved tender documents
+            history: Lịch sử hội thoại để hiểu ngữ cảnh câu trước
 
         Yields:
             Answer text chunks
         """
-        import logging
-        logger = logging.getLogger(__name__)
-        logger.warning(f"[RAG] generate_answer called: query={query[:60]}, docs_count={len(docs)}")
-
         if not docs:
-            yield "Không tìm thấy gói thầu nào phù hợp."
+            yield (
+                "Tôi không tìm thấy gói thầu nào khớp với yêu cầu này. "
+                "Bạn thử mô tả lại cụ thể hơn — ví dụ thêm lĩnh vực, địa phương, "
+                "khoảng giá hoặc mã gói thầu."
+            )
             return
 
-        # Build context từ docs
         context = RAGService._build_context(docs)
 
-        # Prompt
-        prompt = f"""Bạn là trợ lý tìm kiếm gói thầu. Dựa trên các gói thầu dưới đây, hãy trả lời câu hỏi của người dùng.
+        messages = [
+            {
+                "role": "system",
+                "content": f"{ANSWER_SYSTEM_PROMPT}\n\n{RAGService._now_context()}",
+            }
+        ]
+        messages.extend(history or [])
+        messages.append({
+            "role": "user",
+            "content": (
+                f"<data>\n{context}\n</data>\n\n"
+                f"<question>\n{query}\n</question>"
+            ),
+        })
 
-<context>
-{context}
-</context>
-
-<question>
-{query}
-</question>
-
-Yêu cầu:
-- Trả lời ngắn gọn, trực tiếp
-- Trích dẫn thông tin từ context bằng [1], [2], ...
-- Nếu không có thông tin, nói rõ
-- Không bịa thông tin không có trong context
-
-Trả lời:"""
-
-        # Generate answer với streaming
-        messages = [{"role": "user", "content": prompt}]
-        import logging
-        logger = logging.getLogger(__name__)
-        logger.info(f"[RAG] Starting LLM stream for query: {query[:60]}")
         try:
-            chunk_count = 0
-            async for chunk in DeepSeekClient.chat_stream(messages, max_tokens=1000):
-                chunk_count += 1
-                if chunk_count <= 2:
-                    logger.info(f"[RAG] Chunk {chunk_count}: {len(chunk)} chars")
+            async for chunk in DeepSeekClient.chat_stream(messages, max_tokens=1200):
                 yield chunk
-            logger.info(f"[RAG] Stream done, total {chunk_count} chunks")
         except Exception as e:
             logger.error(f"[RAG] Stream error: {type(e).__name__}: {e}", exc_info=True)
             yield f"\n\n⚠️ Lỗi LLM: {str(e)}"
@@ -127,6 +195,46 @@ Trả lời:"""
             lines.append("")
 
         return "\n".join(lines)
+
+    # Câu hỏi 1 thuộc tính của 1 gói -> ghép câu từ DB, bỏ hẳn lời gọi LLM
+    # (tiết kiệm 7-12s). Chỉ dùng khi chắc chắn đúng 1 gói.
+    @staticmethod
+    def answer_attribute(attr: str, doc: Dict[str, Any]) -> Optional[str]:
+        """Trả lời thuộc tính bằng template. None nếu doc thiếu field đó."""
+        name = doc.get("bidName") or "gói thầu"
+        code = doc.get("bidNo")
+        label = f"**{name}**" + (f" (mã {code})" if code else "")
+
+        if attr == "close_date":
+            v = RAGService._fmt_dt(doc.get("bidCloseDate"))
+            return v and f"{label} đóng thầu lúc {v} [1]."
+        if attr == "open_date":
+            v = RAGService._fmt_dt(doc.get("bidOpenDate"))
+            return v and f"{label} mở thầu lúc {v} [1]."
+        if attr == "price":
+            p = doc.get("bidPrice")
+            if not p:
+                return None
+            unit = doc.get("bidPriceUnit") or "VNĐ"
+            return f"{label} có giá {p:,.0f} {unit} [1]."
+        if attr == "entity":
+            v = doc.get("procuringEntityName")
+            return v and f"Bên mời thầu của {label} là **{v}** [1]."
+        if attr == "location":
+            v = RAGService._format_locations(doc.get("locations"))
+            return v and f"{label} ở **{v}** [1]."
+        return None
+
+    @staticmethod
+    def _fmt_dt(raw: Any) -> Optional[str]:
+        """ISO date -> 'HH:MM dd/mm/yyyy'. Trả None nếu rỗng/không parse được."""
+        if not raw:
+            return None
+        try:
+            dt = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+        except ValueError:
+            return str(raw)
+        return dt.strftime("%H:%M %d/%m/%Y") if (dt.hour or dt.minute) else dt.strftime("%d/%m/%Y")
 
     @staticmethod
     def format_citations(docs: List[Dict[str, Any]]) -> str:

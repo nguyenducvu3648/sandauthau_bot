@@ -1,0 +1,3 @@
+Query: gÃ³i tháº§u xÃ¢y dá»±ng á»Ÿ HÃ  Ná»™i dÆ°á»›i 5 tá»·
+Expected filters: {"location": {"include": ["101"]}, "price_max": 5000000000}
+Actual filters: {"price_max": 5000000000, "location": {"include": ["101", "01", "213", "15"], "exclude": []}}

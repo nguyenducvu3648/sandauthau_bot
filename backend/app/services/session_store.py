@@ -12,8 +12,7 @@ class SessionStore:
     - Giới hạn số lần hỏi lại (clarification) để không hỏi liên tiếp.
     """
 
-    MAX_CLARIFICATIONS = 2
-    MAX_RESULT_IDS = 50
+    MAX_HISTORY_TURNS = 10  # 10 lượt user+assistant gần nhất, đủ ngữ cảnh mà prompt không phình
 
     _sessions: Dict[str, Dict[str, Any]] = {}
 
@@ -36,65 +35,49 @@ class SessionStore:
 
     @classmethod
     def _empty(cls) -> Dict[str, Any]:
+        # SearchServiceV4 ghi thẳng vào dict này (STEP 2b/7/8), không qua setter.
         return {
-            "filters": {},           # filter đã áp dụng lần trước
-            "topic": "",             # chủ đề (từ khóa) lần trước
-            "output_mode": "list",
-            "last_result_ids": [],   # ID theo thứ tự đã xếp hạng (đã rerank)
-            "last_results": [],      # doc tương ứng (rút gọn) để phân trang
-            "last_offset": 0,
-            "last_total": 0,
-            "clarification_count": 0,
-            "last_query": "",
+            "filters": {},      # filter đã áp dụng lần trước
+            "topic": "",        # chủ đề (từ khóa) lần trước
+            "ranked_ids": [],   # _id theo thứ tự đã rerank -> "gói thứ N"
+            "focus_id": None,   # gói đang bàn tới -> "gói đó"
+            "offset": 0,        # vị trí phân trang trong ranked_ids
+            "total_matched": 0,
+            "history": [],      # [{"role": "user"|"assistant", "content": str}]
         }
 
     @classmethod
-    def save_plan(cls, session_id: Optional[str], plan, filters: Dict[str, Any]) -> None:
-        """Ghi lại kế hoạch vừa thực hiện (không đụng danh sách kết quả)."""
+    def add_turn(cls, session_id: Optional[str], role: str, content: str) -> None:
+        """Ghi 1 lượt hội thoại, giữ MAX_HISTORY_TURNS lượt gần nhất."""
+        if not session_id or not content:
+            return
         st = cls.get(session_id)
-        st["filters"] = dict(filters or {})
-        st["topic"] = getattr(plan, "topic", "") or st.get("topic", "")
-        st["output_mode"] = getattr(plan, "output_mode", "list")
-        st["last_query"] = getattr(plan, "query", "") or st.get("last_query", "")
+        history = st.setdefault("history", [])
+        history.append({"role": role, "content": content})
+        if len(history) > cls.MAX_HISTORY_TURNS:
+            del history[: len(history) - cls.MAX_HISTORY_TURNS]
 
     @classmethod
-    def save_results(
-        cls,
-        session_id: Optional[str],
-        results: List[Dict[str, Any]],
-        total: int,
-        offset: int = 0,
-    ) -> None:
-        """Lưu danh sách kết quả đã xếp hạng + vị trí phân trang."""
-        st = cls.get(session_id)
-        st["last_results"] = results
-        st["last_result_ids"] = [cls._doc_id(r) for r in results][: cls.MAX_RESULT_IDS]
-        st["last_total"] = total
-        st["last_offset"] = offset
-        # Có kết quả thì user đã "thỏa" -> reset bộ đếm hỏi lại
-        st["clarification_count"] = 0
+    def get_history(cls, session_id: Optional[str]) -> List[Dict[str, str]]:
+        """Lịch sử hội thoại để chèn vào prompt LLM."""
+        if not session_id:
+            return []
+        return list(cls.get(session_id).get("history") or [])
 
-    @classmethod
-    def next_page(cls, session_id: Optional[str], size: int) -> List[Dict[str, Any]]:
-        """Lấy trang tiếp theo từ danh sách đã xếp hạng (không gọi lại search)."""
-        st = cls.get(session_id)
-        results = st.get("last_results") or []
-        start = st.get("last_offset", 0)
-        page = results[start: start + size]
-        st["last_offset"] = start + len(page)
-        return page
 
-    @classmethod
-    def mark_clarification(cls, session_id: Optional[str]) -> int:
-        """Đánh dấu đã hỏi lại user, trả về số lần đã hỏi."""
-        st = cls.get(session_id)
-        st["clarification_count"] = st.get("clarification_count", 0) + 1
-        return st["clarification_count"]
+def _demo():
+    SessionStore.clear("t")
+    st = SessionStore.get("t")
+    st.update({"ranked_ids": ["a", "b"], "focus_id": "a"})
+    for i in range(12):
+        SessionStore.add_turn("t", "user", f"q{i}")
+    assert len(SessionStore.get_history("t")) == 10, "sliding window phải cắt còn 10"
+    assert SessionStore.get_history("t")[0]["content"] == "q2", "phải cắt từ đầu"
+    assert SessionStore.get("t")["focus_id"] == "a", "add_turn không được xoá state khác"
+    SessionStore.clear("t")
+    assert SessionStore.get("t")["ranked_ids"] == [], "clear phải về rỗng"
+    print("OK - session_store")
 
-    @classmethod
-    def has_results(cls, session_id: Optional[str]) -> bool:
-        return bool(cls.get(session_id).get("last_results"))
 
-    @staticmethod
-    def _doc_id(doc: Dict[str, Any]) -> str:
-        return str(doc.get("bidCode") or doc.get("bidNo") or doc.get("mongo_id") or id(doc))
+if __name__ == "__main__":
+    _demo()

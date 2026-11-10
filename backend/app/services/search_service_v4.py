@@ -9,12 +9,13 @@ import asyncio
 import logging
 from typing import Dict, List, Optional, Any, Tuple
 from datetime import datetime, timedelta
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, field
 from elasticsearch import Elasticsearch, AsyncElasticsearch
-from anthropic import AsyncAnthropic
 
 from app.services.location_service import LocationService
 from app.services.deepseek_client import DeepSeekClient
+from app.services.analysis_cache import AnalysisCache
+from app.services import rule_intent
 from app.config import settings
 
 logger = logging.getLogger(__name__)
@@ -40,6 +41,8 @@ class IntentAnalysis:
     clarification_question: Optional[str]
     fallback_to_v3: bool = False
     parse_time_ms: float = 0
+    source: str = "llm"  # llm | rule | rule_degraded (LLM chết, luật đỡ)
+    unapplied: List[str] = field(default_factory=list)  # ý user KHÔNG áp dụng được
 
 
 @dataclass
@@ -56,6 +59,10 @@ class SearchResult:
     method: Optional[str] = None  # Search method used (hybrid, filter_only, etc.)
     timings: Optional[Dict[str, float]] = None  # Timing breakdown
     _debug_intent: Optional[Dict[str, Any]] = None  # Debug field
+    # Hạ cấp trung thực: user phải thấy điều kiện nào áp được, điều kiện nào không.
+    degraded: bool = False
+    unapplied: List[str] = field(default_factory=list)
+    intent_source: str = "llm"
 
 
 # ============================================================================
@@ -74,6 +81,47 @@ class FastPath:
         'xin chào', 'chào bạn', 'hello', 'hi',
         'cảm ơn', 'thank you', 'thanks', 'cám ơn'
     }
+
+    # Từ khoá cho thấy câu hỏi NHẮM VÀO dữ liệu gói thầu
+    TENDER_KEYWORDS = (
+        'gói thầu', 'goi thau', 'đấu thầu', 'dau thau', 'thầu', 'thau',
+        'mời thầu', 'bên mời', 'chủ đầu tư', 'nhà thầu', 'dự toán',
+        'mở thầu', 'đóng thầu', 'chỉ định thầu', 'chào hàng',
+        'hồ sơ', 'bid', 'tender', 'dự án', 'du an', 'mua sắm', 'mua sam',
+    )
+
+    # Câu hỏi chung / xã giao không liên quan dữ liệu: ngày tháng, thời tiết,
+    # toán, hỏi về bot. Để LLM trả lời tự nhiên, không query ES.
+    CASUAL_PATTERNS = [
+        r'\b(hôm nay|hiện tại|bây giờ|giờ này)\b.*\b(ngày|thứ|mấy giờ|giờ)\b',
+        r'\bngày\s*(bao nhiêu|mấy)\b',
+        r'\b(thứ mấy|mấy giờ|ngày mấy)\b',
+        r'\bthời tiết\b',
+        r'\b(bạn là ai|bạn tên gì|bạn làm được gì|bạn giúp được gì)\b',
+        r'\b(bạn có thể làm gì|giới thiệu về bạn)\b',
+        r'^\s*\d+\s*[\+\-\*/x]\s*\d+\s*=?\s*\??\s*$',
+        r'\b(bạn khỏe|khỏe không|dạo này)\b',
+    ]
+
+    @classmethod
+    def is_casual(cls, query: str) -> bool:
+        """
+        Câu hỏi xã giao / kiến thức chung → LLM trả lời trực tiếp, không search ES.
+
+        Có từ khoá về thầu thì luôn coi là search, kể cả câu có dạng câu hỏi chung
+        (vd "gói thầu nào mở hôm nay" phải search, không phải casual).
+        """
+        q = query.lower().strip()
+        if not q:
+            return False
+
+        if any(kw in q for kw in cls.TENDER_KEYWORDS):
+            return False
+
+        if cls.is_pure_greeting(query):
+            return True
+
+        return any(re.search(p, q) for p in cls.CASUAL_PATTERNS)
 
     @classmethod
     def extract_bid_code(cls, query: str) -> Optional[str]:
@@ -183,38 +231,31 @@ class IntentAnalyzer:
         query: str,
         session: Optional[Dict],
         today: str,
-        timeout_ms: int = 6000
+        timeout_ms: int = 4000
     ) -> IntentAnalysis:
-        """Phân tích câu hỏi bằng LLM, trả về JSON."""
+        """
+        Phân tích câu hỏi. Luật đi trước: câu không có tín hiệu cần LLM
+        (phủ định/so sánh/thống kê/thời gian tương đối) thì khỏi gọi LLM.
+        """
         start = time.time()
 
-        # Build prompt
+        rule = rule_intent.parse(query, self.location._load_provinces())
+
+        # Đường tắt: luật đủ -> tiết kiệm trọn 2-6s của lời gọi LLM.
+        if not rule["needs_llm"] and not (session and session.get("topic")):
+            return self._from_rule(rule, "rule", start)
+
+        # Cache: câu giống nhau trong ngày trả luôn
+        cached = AnalysisCache.get(query, today)
+        if cached:
+            ia = IntentAnalysis(**cached)
+            ia.parse_time_ms = (time.time() - start) * 1000
+            return ia
+
         prompt = self._build_prompt(query, session, today)
 
         try:
-            # Call LLM với timeout
-            if self.is_anthropic:
-                # Anthropic client
-                response = await asyncio.wait_for(
-                    self.client.messages.create(
-                        model="claude-3-5-sonnet-20241022",
-                        max_tokens=1024,
-                        temperature=0,
-                        messages=[{"role": "user", "content": prompt}]
-                    ),
-                    timeout=timeout_ms / 1000
-                )
-                content = response.content[0].text
-            else:
-                # OpenAI-compatible / Ollama-compatible client (DeepSeek qua xah.io)
-                content = await asyncio.wait_for(
-                    DeepSeekClient.chat(
-                        messages=[{"role": "user", "content": prompt}],
-                        temperature=0,
-                        max_tokens=1024
-                    ),
-                    timeout=timeout_ms / 1000
-                )
+            content = await self._call_with_hedge(prompt, timeout_ms)
 
             # Debug: print raw LLM response
             if settings.DEBUG_LLM:
@@ -226,69 +267,139 @@ class IntentAnalyzer:
 
             data = json.loads(json_match.group(0))
 
-            # Validate
+            # Validate + cache
             validated = self._validate(data)
             validated.parse_time_ms = (time.time() - start) * 1000
+            AnalysisCache.set(query, today, asdict(validated))
 
             return validated
 
-        except (asyncio.TimeoutError, json.JSONDecodeError, ValueError, Exception) as e:
-            # Fallback: hybrid search với query gốc, không filters
+        except Exception as e:
+            # LLM chết -> luật đỡ, nhưng phải khai báo điều kiện nào KHÔNG áp được
+            # để user không nhận kết quả sai thầm lặng.
             logger.warning(f"LLM ANALYSIS FAILED: {type(e).__name__}: {e}")
             if settings.DEBUG_LLM:
                 import traceback
                 traceback.print_exc()
+            return self._from_rule(rule, "rule_degraded", start)
 
-            return IntentAnalysis(
-                scope="new",
-                output_mode="list",
-                topic=query,  # dùng query gốc làm topic
-                filters={},  # không filters khi timeout
-                clear=[],
-                sort=None,
-                aggregate_by=None,
-                top_n=None,
-                compare_entities=None,
-                needs_clarification=False,
-                clarification_question=None,
-                fallback_to_v3=True,
-                parse_time_ms=(time.time() - start) * 1000
+    async def _call_with_hedge(self, prompt: str, timeout_ms: int) -> str:
+        """
+        Gọi LLM chính, sau HEDGE_DELAY_MS gọi thêm dự phòng, trả về kết quả nào về trước.
+        Nếu không có HEDGE_PROVIDER hoặc giống chính -> không hedge.
+        """
+        hedge_provider = settings.HEDGE_PROVIDER.lower()
+        primary = settings.LLM_PROVIDER.lower()
+
+        if not hedge_provider or hedge_provider == primary:
+            # Không hedge: gọi chính thôi
+            return await self._call_llm(primary, prompt, timeout_ms)
+
+        # Hedge: chính + dự phòng race nhau
+        hedge_delay = settings.HEDGE_DELAY_MS / 1000
+
+        async def primary_call():
+            return await self._call_llm(primary, prompt, timeout_ms)
+
+        async def hedge_call():
+            await asyncio.sleep(hedge_delay)
+            return await self._call_llm(hedge_provider, prompt, timeout_ms - int(hedge_delay * 1000))
+
+        tasks = [asyncio.create_task(primary_call()), asyncio.create_task(hedge_call())]
+        done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+
+        # Cancel task còn lại
+        for t in pending:
+            t.cancel()
+
+        return done.pop().result()
+
+    async def _call_llm(self, provider: str, prompt: str, timeout_ms: int) -> str:
+        """Gọi 1 provider cụ thể."""
+        if self.is_anthropic and provider == "claude":
+            response = await asyncio.wait_for(
+                self.client.messages.create(
+                    model="claude-3-5-sonnet-20241022",
+                    max_tokens=1024,
+                    temperature=0,
+                    messages=[{"role": "user", "content": prompt}]
+                ),
+                timeout=timeout_ms / 1000
             )
+            return response.content[0].text
+
+        # OpenAI-compatible: DeepSeek, OpenAI, hoặc provider khác
+        return await asyncio.wait_for(
+            DeepSeekClient.chat(
+                messages=[{"role": "user", "content": prompt}],
+                temperature=0,
+                max_tokens=1024,
+                provider_override=provider
+            ),
+            timeout=timeout_ms / 1000
+        )
+
+    def _from_rule(self, rule: Dict[str, Any], source: str, start: float) -> IntentAnalysis:
+        """Map kết quả luật sang IntentAnalysis. unapplied = ý luật không diễn đạt được."""
+        return IntentAnalysis(
+            scope="new",
+            output_mode="list",
+            topic=rule["topic"],
+            filters=rule["filters"],
+            clear=[],
+            sort=rule["sort"],
+            aggregate_by=None,
+            top_n=None,
+            compare_entities=None,
+            needs_clarification=False,
+            clarification_question=None,
+            fallback_to_v3=(source == "rule_degraded"),
+            parse_time_ms=(time.time() - start) * 1000,
+            source=source,
+            unapplied=rule["llm_signals"] if source == "rule_degraded" else [],
+        )
 
     def _build_prompt(self, query: str, session: Optional[Dict], today: str) -> str:
-        """Build prompt cho LLM."""
-        # Load provinces from JSON
-        provinces = self.location._load_provinces()
-        province_list = ", ".join(f'"{name}"' for name in provinces.keys())
+        """
+        Prompt ngắn: không dump schema JSON dài, không dump 34 tỉnh (LLM trả
+        TÊN tỉnh, _validate() tự map sang code). Prompt cũ ~2000 token -> ~250.
+        """
+        ctx = ""
+        if session and (session.get("topic") or session.get("filters")):
+            ctx = (f"\nLượt trước: topic={session.get('topic') or ''!r} "
+                   f"filters={json.dumps(session.get('filters') or {}, ensure_ascii=False)}")
 
-        session_ctx = {}
-        if session:
-            session_ctx = {
-                "last_filters": session.get("filters", {}),
-                "last_topic": session.get("topic", ""),
-                "last_operation": session.get("operation", "")
-            }
+        return f"""Phân tích câu hỏi tìm gói thầu. Trả JSON thuần, không giải thích.
 
-        return f"""Phân tích câu hỏi tìm kiếm gói thầu, trả về JSON theo schema.
+SCHEMA:
+{{"scope":"new"|"continuation","output_mode":"list"|"aggregate"|"compare"|"chat",
+"topic":"từ khoá lĩnh vực (bỏ tỉnh/giá/năm/trạng thái, chỉ giữ nội dung thầu)",
+"filters":{{"location":{{"include":["tên tỉnh đầy đủ"],"exclude":[]}},"year":int|null,
+"price_min":số VNĐ đơn vị nguyên|null,"price_max":số VNĐ đơn vị nguyên|null,
+"status":"open"|"closed"|null,"category":str|null}},
+"clear":[],"sort":"price_desc"|"price_asc"|"newest"|"deadline_asc"|null,
+"aggregate_by":str|null,"top_n":int|null,"compare_entities":[str]|null}}
 
-**Câu hỏi:** {query}
-**Hôm nay:** {today}
-**Session:** {json.dumps(session_ctx, ensure_ascii=False)}
+QUY TẮC:
+1. scope: "new" nếu câu hỏi độc lập. "continuation" CHỈ khi có từ tham chiếu ("nó","gói đó","còn","thêm","cái này")
+2. output_mode: "aggregate" nếu hỏi số lượng/thống kê ("bao nhiêu","tổng","top N"). "compare" nếu so sánh 2+ thực thể. "list" là mặc định.
+3. topic: KHÔNG bao gồm tỉnh/giá/năm/trạng thái. VD: "xây dựng cầu Hà Nội 2024" -> topic:"xây dựng cầu"
+4. filters.location.include: ghi TÊN TỈNH ĐẦY ĐỦ có dấu. VD: "Hà Nội", "Thành phố Hồ Chí Minh", "Đà Nẵng"
+5. filters.location.exclude: CHỈ khi có từ phủ định rõ ràng ("không phải","ngoài","trừ"). VD: "ngoài Hà Nội" -> exclude:["Hà Nội"]
+6. price_min/price_max: đơn vị VNĐ nguyên. VD: "dưới 5 tỷ" -> price_max:5000000000. "từ 2-10 tỷ" -> price_min:2000000000, price_max:10000000000
+7. year: năm 4 chữ số. VD: "năm 2024" -> year:2024. "năm ngoái" (hôm nay {today}) -> tính năm trước
+8. sort: "price_desc" (giá cao->thấp), "price_asc" (giá thấp->cao), "newest" (mới nhất), "deadline_asc" (sắp đóng thầu). Mặc định null.
+9. status: "open" (đang mở thầu), "closed" (đã đóng). Không có thì null.
+10. Không suy diễn - chỉ bóc thông tin RÕ RÀNG trong câu hỏi. Không chắc -> để null.
 
-**Danh mục tỉnh:** {json.dumps(list(provinces.keys())[:10], ensure_ascii=False)}... (34 tỉnh)
+VÍ DỤ:
+"xây dựng trường học Hà Nội năm 2024 dưới 5 tỷ" -> {{"scope":"new","output_mode":"list","topic":"xây dựng trường học","filters":{{"location":{{"include":["Hà Nội"]}},"year":2024,"price_max":5000000000}},"sort":null}}
+"bao nhiêu gói thầu Đà Nẵng" -> {{"scope":"new","output_mode":"aggregate","topic":null,"filters":{{"location":{{"include":["Đà Nẵng"]}}}},"aggregate_by":"count"}}
+"gói đó đóng thầu khi nào" -> {{"scope":"continuation","output_mode":"chat","topic":null,"filters":{{}}}}
 
-**Quy tắc:**
-1. Phủ định ("không phải", "ngoài", "trừ") → exclude
-2. So sánh → output_mode=compare
-3. Thống kê ("bao nhiêu", "top", "tổng") → output_mode=aggregate
-4. Tham chiếu ("còn", "nó", "thêm") → scope=continuation
-5. Bỏ stopword khỏi topic
-6. Chỉ dùng giá trị trong danh mục, không biết thì null
-
-**Trả về JSON:**
-```json
-{json.dumps(self.SCHEMA, ensure_ascii=False, indent=2)}
-```"""
+Hôm nay: {today}{ctx}
+Câu hỏi: {query}
+JSON:"""
 
     def _validate(self, data: Dict) -> IntentAnalysis:
         """Validate và chuẩn hóa JSON."""
@@ -378,15 +489,21 @@ class SearchExecutor:
         return "hybrid"
 
     def search_by_code(self, code: str) -> List[Dict]:
-        """Search by bid code."""
+        """Search by bid code. bidNo là text + sub-field keyword → term phải dùng .keyword."""
         result = self.es.search(
             index=settings.ELASTICSEARCH_INDEX,
             body={
-                "query": {"term": {"bidNo": code}},
+                "query": {"term": {"bidNo.keyword": code}},
                 "size": 1
             }
         )
-        return [hit["_source"] for hit in result["hits"]["hits"]]
+        # Kèm _id để session lưu được focus_id cho câu tham chiếu lượt sau.
+        docs = []
+        for hit in result["hits"]["hits"]:
+            d = hit["_source"]
+            d["_id"] = hit["_id"]
+            docs.append(d)
+        return docs
 
     def search_filter_only(
         self,
@@ -407,7 +524,7 @@ class SearchExecutor:
         elif sort == "deadline_asc":
             query_body["sort"] = [{"bidCloseDate": "asc"}]
         elif sort == "price_desc":
-            query_body["sort"] = [{"bidValue": "desc"}]
+            query_body["sort"] = [{"bidPrice": "desc"}]
 
         result = self.es.search(index=settings.ELASTICSEARCH_INDEX, body=query_body)
 
@@ -415,6 +532,52 @@ class SearchExecutor:
         total = result["hits"]["total"]["value"]
 
         return bids, total
+
+    SORT_FIELDS = {
+        "price_desc": [{"bidPrice": "desc"}],
+        "price_asc": [{"bidPrice": "asc"}],
+        "newest": [{"bidOpenDate": "desc"}],
+        "deadline_asc": [{"bidCloseDate": "asc"}],
+    }
+
+    def search_sorted(
+        self,
+        topic: str,
+        filters: Dict[str, Any],
+        sort: str,
+        size: int = 10,
+    ) -> Tuple[List[Dict], int]:
+        """
+        Topic + sort tường minh: BM25 lọc theo topic, ES sắp xếp theo field.
+        Không RRF/rerank vì user đã nói rõ thứ tự muốn ("đắt nhất" = giá giảm).
+        """
+        must = []
+        if topic:
+            must.append({
+                "multi_match": {
+                    "query": topic,
+                    "fields": ["search_text^3", "bidName^2", "procuringEntityName"],
+                    "fuzziness": "AUTO",
+                    "prefix_length": 2,
+                }
+            })
+
+        body = {
+            "query": {"bool": {"must": must, "filter": self._build_filter_clauses(filters)}},
+            "size": size,
+            "track_total_hits": True,
+        }
+        if s := self.SORT_FIELDS.get(sort):
+            body["sort"] = s
+
+        result = self.es.search(index=settings.ELASTICSEARCH_INDEX, body=body)
+        docs = []
+        for hit in result["hits"]["hits"]:
+            d = hit["_source"]
+            d["_id"] = hit["_id"]
+            d["_score"] = hit.get("_score") or 0
+            docs.append(d)
+        return docs, result["hits"]["total"]["value"]
 
     def search_hybrid(
         self,
@@ -537,17 +700,19 @@ class SearchExecutor:
                 }
             })
 
-        # Price
+        # Price. Index chỉ có bidPrice, không có bidValue -> range trên bidValue khớp 0 doc.
         if "price_min" in filters and filters["price_min"]:
-            clauses.append({"range": {"bidValue": {"gte": filters["price_min"]}}})
+            clauses.append({"range": {"bidPrice": {"gte": filters["price_min"]}}})
 
         if "price_max" in filters and filters["price_max"]:
-            clauses.append({"range": {"bidValue": {"lte": filters["price_max"]}}})
+            clauses.append({"range": {"bidPrice": {"lte": filters["price_max"]}}})
 
-        # Status
-        if "status" in filters and filters["status"] == "open":
+        # Status: open = chưa tới hạn đóng, closed = đã qua hạn
+        status = filters.get("status")
+        if status in ("open", "closed"):
             today = datetime.now().strftime("%Y-%m-%d")
-            clauses.append({"range": {"bidCloseDate": {"gte": today}}})
+            op = "gte" if status == "open" else "lt"
+            clauses.append({"range": {"bidCloseDate": {op: today}}})
 
         return clauses
 
@@ -576,6 +741,7 @@ class SearchServiceV4:
                 base_url=settings.DEEPSEEK_ENDPOINT
             )
         elif settings.LLM_PROVIDER == "anthropic":
+            from anthropic import AsyncAnthropic
             self.llm_client = AsyncAnthropic(api_key=settings.ANTHROPIC_API_KEY)
         else:
             from openai import AsyncOpenAI
@@ -606,6 +772,12 @@ class SearchServiceV4:
             bids = self.executor.search_by_code(bid_code)
             timings["fastpath"] = (time.time() - t1) * 1000
             logger.info(f"[V4] FastPath: {timings['fastpath']:.0f}ms")
+            # Tra 1 mã -> gói đó là focus, để "gói đó đóng thầu khi nào?" lượt sau
+            # trỏ đúng vào nó.
+            if session is not None and bids:
+                ids = [b["_id"] for b in bids if b.get("_id")]
+                session.update({"ranked_ids": ids, "focus_id": ids[0] if ids else None,
+                                "offset": len(ids)})
             return SearchResult(
                 bids=bids,
                 total=len(bids),
@@ -619,19 +791,19 @@ class SearchServiceV4:
                 timings=timings
             )
 
-        if FastPath.is_pure_greeting(query):
+        if FastPath.is_casual(query):
             timings["fastpath"] = (time.time() - t1) * 1000
-            logger.info(f"[V4] Greeting: {timings['fastpath']:.0f}ms")
+            logger.info(f"[V4] Casual: {timings['fastpath']:.0f}ms")
             return SearchResult(
                 bids=[],
                 total=0,
                 took_ms=(time.time() - start) * 1000,
                 filters_applied={},
                 relaxed_filters=[],
-                clarification="Xin chào! Tôi có thể giúp bạn tìm kiếm gói thầu.",
+                clarification=None,
                 aggregation=None,
                 session_id=session_id,
-                method="greeting",
+                method="casual",
                 timings=timings
             )
         timings["fastpath"] = (time.time() - t1) * 1000
@@ -663,7 +835,31 @@ class SearchServiceV4:
             )
         timings["pagination"] = (time.time() - t2) * 1000
 
-        # STEP 3: LLM Analysis (timeout 4s, fallback to hybrid search on timeout)
+        # STEP 2b: Câu tham chiếu ("gói đó", "gói thứ 2") -> tái dùng docs lượt
+        # trước, KHÔNG search lại. Tiết kiệm cả LLM lẫn ES, và panel docs giữ
+        # đúng gói đang nói tới thay vì 10 gói lạ.
+        ref = self._resolve_reference(query, session)
+        if ref is not None:
+            timings["reference"] = (time.time() - t2) * 1000
+            logger.info(f"[V4] Reference: {len(ref)} doc, {timings['reference']:.0f}ms")
+            return SearchResult(
+                bids=ref,
+                total=len(ref),
+                took_ms=(time.time() - start) * 1000,
+                filters_applied=session.get("filters", {}),
+                relaxed_filters=[],
+                clarification=None,
+                aggregation=None,
+                session_id=session_id,
+                method="reference",
+                timings=timings,
+                intent_source="rule",
+            )
+
+        # STEP 3: Phân tích intent. Luật đi trước (khỏi gọi LLM khi đủ), LLM chỉ
+        # cho câu có phủ định/so sánh/thống kê/thời gian tương đối.
+        # Timeout 4s: model mới đo p95=2.3s, quá 4s thì hạ cấp sang luật ngay
+        # thay vì bắt user chờ 15s.
         t3 = time.time()
         today = datetime.now().strftime("%Y-%m-%d")
         analysis = await self.analyzer.analyze(query, session, today, timeout_ms=4000)
@@ -678,12 +874,24 @@ class SearchServiceV4:
         merged_filters, topic = self.executor.merge_state(analysis, session)
         method = self.executor.choose_method(analysis, bid_code, topic)
 
+        # Sort tường minh ("đắt nhất", "mới nhất") thì rerank theo relevance là sai
+        # ý user -> đi filter_only + sort của ES, kể cả khi có topic.
+        if analysis.sort and method == "hybrid":
+            method = "filter_sorted"
+
         if method == "filter_only":
             bids, total = self.executor.search_filter_only(
                 merged_filters,
                 analysis.sort
             )
             ranked_ids = []
+            timings["search"] = (time.time() - t4) * 1000
+
+        elif method == "filter_sorted":
+            bids, total = self.executor.search_sorted(
+                topic, merged_filters, analysis.sort
+            )
+            ranked_ids = [b["_id"] for b in bids if b.get("_id")]
             timings["search"] = (time.time() - t4) * 1000
 
         elif method == "hybrid":
@@ -717,7 +925,7 @@ class SearchServiceV4:
                             pass
 
                     value_boost = 0
-                    bid_value = doc.get("bidValue")
+                    bid_value = doc.get("bidPrice")
                     if bid_value and bid_value > 0:
                         value_boost = min(0.1, (bid_value / 1_000_000_000) * 0.05)
 
@@ -754,18 +962,19 @@ class SearchServiceV4:
                         # Retry without price filter
                         relaxed = {k: v for k, v in merged_filters.items() if k not in ["price_min", "price_max"]}
                         if topic:
-                            ranked_ids, scores = self.executor.search_hybrid(topic, relaxed)
+                            ranked_ids, scores, total_matched = self.executor.search_hybrid(topic, relaxed)
                             if len(ranked_ids) > 0:
                                 bids = self._fetch_by_ids(ranked_ids[:10])
-                                total = len(ranked_ids)
+                                total = total_matched
                                 relaxed_filters.append("price")
                                 clarification = f"Không tìm thấy thầu với giá yêu cầu. Đã bỏ lọc giá → tìm được {total} thầu."
                                 break
                 elif filter_key == "year" and merged_filters.get("year"):
                     # Retry without year
                     relaxed = {k: v for k, v in merged_filters.items() if k != "year"}
+                    total_matched = 0
                     if topic:
-                        ranked_ids, scores = self.executor.search_hybrid(topic, relaxed)
+                        ranked_ids, scores, total_matched = self.executor.search_hybrid(topic, relaxed)
                     else:
                         bids, total_new = self.executor.search_filter_only(relaxed, analysis.sort)
                         total = total_new
@@ -773,7 +982,7 @@ class SearchServiceV4:
                     if (topic and len(ranked_ids) > 0) or (not topic and total > 0):
                         if topic:
                             bids = self._fetch_by_ids(ranked_ids[:10])
-                            total = len(ranked_ids)
+                            total = total_matched
                         relaxed_filters.append("year")
                         clarification = f"Không tìm thấy thầu năm {merged_filters['year']}. Đã bỏ lọc năm → tìm được {total} thầu."
                         break
@@ -804,7 +1013,7 @@ class SearchServiceV4:
                             }
                         },
                         "price_stats": {
-                            "stats": {"field": "bidValue"}
+                            "stats": {"field": "bidPrice"}
                         }
                     }
                 }
@@ -842,11 +1051,14 @@ class SearchServiceV4:
                 response_text = clarification or "Chưa tìm thấy thầu nào."
 
         # STEP 8: Session update and logging
-        if session:
+        if session is not None:
+            ids = ranked_ids[:50] or [b["_id"] for b in bids if b.get("_id")]
             session.update({
                 "filters": merged_filters,
                 "topic": topic,
-                "ranked_ids": ranked_ids[:50],
+                "ranked_ids": ids,
+                # Đúng 1 kết quả -> gói đó thành focus cho câu "gói đó ..." lượt sau
+                "focus_id": ids[0] if len(ids) == 1 else None,
                 "offset": 10,
                 "total_matched": total,
                 "output_mode": analysis.output_mode
@@ -864,6 +1076,16 @@ class SearchServiceV4:
             f"method={method} | total={total} | bids={len(bids)}"
         )
 
+        # Hạ cấp trung thực: LLM chết + câu có ý luật không hiểu -> nói thẳng ra,
+        # không trả kết quả thiếu điều kiện một cách im lặng.
+        if analysis.unapplied:
+            warn = (
+                f"⚠️ Chưa áp dụng được: {', '.join(analysis.unapplied)}. "
+                "Bộ phân tích câu hỏi đang lỗi, kết quả có thể thiếu điều kiện này. "
+                "Bạn thử lại hoặc diễn đạt rõ hơn."
+            )
+            clarification = f"{clarification}\n\n{warn}" if clarification else warn
+
         return SearchResult(
             bids=bids,
             total=total,
@@ -875,6 +1097,9 @@ class SearchServiceV4:
             session_id=session_id,
             method=method,
             timings=timings,
+            degraded=bool(analysis.unapplied),
+            unapplied=list(analysis.unapplied),
+            intent_source=analysis.source,
             _debug_intent={
                 "scope": analysis.scope,
                 "output_mode": analysis.output_mode,
@@ -883,6 +1108,42 @@ class SearchServiceV4:
                 "method": method
             }
         )
+
+    def _resolve_reference(self, query: str, session: Optional[Dict]) -> Optional[List[Dict]]:
+        """
+        Câu tham chiếu gói đã nói trước đó -> trả docs từ session.
+
+        Returns:
+            None nếu không phải câu tham chiếu (hoặc session chưa có gì).
+            List docs (1 gói với tham chiếu cụ thể, cả danh sách với "trong đó").
+        """
+        if not session:
+            return None
+
+        idx = rule_intent.detect_reference(query)
+        if idx is None:
+            return None
+
+        ranked_ids = session.get("ranked_ids") or []
+        focus = session.get("focus_id")
+        if not ranked_ids and not focus:
+            return None
+
+        # "gói đó"/"nó" -> gói đang focus; 1 kết quả duy nhất cũng là focus
+        if idx == 0:
+            target = focus or (ranked_ids[0] if len(ranked_ids) == 1 else None)
+            if not target:
+                return None  # nhiều gói, không rõ gói nào -> để search/LLM xử lý
+            return self._fetch_by_ids([target])
+
+        # "gói thứ N" / "gói cuối"
+        if idx == -1:
+            pos = len(ranked_ids) - 1
+        else:
+            pos = idx - 1
+        if not (0 <= pos < len(ranked_ids)):
+            return None
+        return self._fetch_by_ids([ranked_ids[pos]])
 
     def _fetch_by_ids(self, doc_ids: List[str]) -> List[Dict]:
         """Fetch documents by IDs, include _id field."""

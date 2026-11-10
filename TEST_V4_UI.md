@@ -3,7 +3,7 @@
 ## Setup
 
 **Backend:** http://localhost:8000  
-**Frontend:** http://localhost:3000  
+**Frontend:** http://localhost:3001  
 **API Endpoint:** `/search/v4/answer` (V4 search + RAG streaming)
 
 ---
@@ -155,7 +155,7 @@ Network tab → `/search/v4/answer`:
 ## Next Steps
 
 1. Start ES nếu chưa chạy
-2. Mở http://localhost:3000
+2. Mở http://localhost:3001
 3. Thử 5 test cases trên
 4. Check console + network tab
 5. Report bugs nếu có

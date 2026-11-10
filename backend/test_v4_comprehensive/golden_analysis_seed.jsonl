@@ -1,0 +1,51 @@
+{"query": "gói thầu xây dựng ở Hà Nội dưới 5 tỷ", "expected": {"output_mode": "list", "scope": "new", "topic": "xây dựng", "filters": {"location": {"include": ["101"]}, "price_max": 5000000000}}}
+{"query": "thêm điều kiện năm 2024", "expected": {"scope": "continuation", "filters": {"year": 2024}}, "state_before": {"filters": {"location": {"include": ["101"]}, "price_max": 5000000000}}}
+{"query": "gói thầu y tế và giáo dục", "expected": {"needs_clarification": true, "clarification_question": "Bạn muốn tìm gói thầu y tế hay giáo dục?"}}
+{"query": "thiết bị y tế Bắc Giang Bắc Ninh", "expected": {"topic": "thiết bị y tế", "filters": {"location": {"include": ["221", "223"]}}}}
+{"query": "xây lắp không phải tư vấn", "expected": {"topic": "xây lắp", "filters": {"category_exclude": ["tư vấn"]}}}
+{"query": "BP2300411804", "expected": {"fast_path": "bid_code", "method": "fastpath"}}
+{"query": "hôm nay ngày mấy", "expected": {"fast_path": "casual", "method": "casual"}}
+{"query": "thêm 5 gói nữa", "expected": {"method": "pagination", "scope": "continuation"}}
+{"query": "gói đó đóng thầu khi nào", "expected": {"method": "reference", "scope": "continuation", "no_new_search": true}}
+{"query": "gói thứ 2 giá bao nhiêu", "expected": {"method": "reference", "focus_rank": 2, "no_new_search": true}}
+{"query": "gói thầu đắt nhất ở Hà Nội", "expected": {"method": "filter_sorted", "sort": "price_desc", "filters": {"location": {"include": ["101"]}}}}
+{"query": "gói thầu mới nhất", "expected": {"method": "filter_sorted", "sort": "deadline_asc"}}
+{"query": "đang mở thầu", "expected": {"filters": {"status": "open"}}}
+{"query": "đã đóng thầu", "expected": {"filters": {"status": "closed"}}}
+{"query": "từ 2 tỷ đến 10 tỷ", "expected": {"filters": {"price_min": 2000000000, "price_max": 10000000000}}}
+{"query": "trên 50 tỷ", "expected": {"filters": {"price_min": 50000000000}}}
+{"query": "dưới 1 tỷ", "expected": {"filters": {"price_max": 1000000000}}}
+{"query": "năm 2023", "expected": {"filters": {"year": 2023}}}
+{"query": "năm 2023 và 2024", "expected": {"filters": {"year": [2023, 2024]}}}
+{"query": "Hải Phòng", "expected": {"filters": {"location": {"include": ["103"]}}}}
+{"query": "hp", "expected": {"filters": {"location": {"include": ["103"]}}}}
+{"query": "Hà Nội và TP.HCM", "expected": {"filters": {"location": {"include": ["101", "179"]}}}}
+{"query": "không phải Hà Nội", "expected": {"filters": {"location": {"exclude": ["101"]}}}}
+{"query": "ngoài Hà Nội", "expected": {"filters": {"location": {"exclude": ["101"]}}}}
+{"query": "có bao nhiêu gói thầu xây dựng", "expected": {"output_mode": "aggregate", "topic": "xây dựng"}}
+{"query": "so sánh {CODE_1} và {CODE_2}", "expected": {"output_mode": "compare", "compare_entities": ["{CODE_1}", "{CODE_2}"]}}
+{"query": "xây dựng cầu", "expected": {"topic": "xây dựng cầu"}, "cat": "specific_term"}
+{"query": "cải thiện lưu thông giữa các khu đô thị", "expected": {"topic": "giao thông"}, "cat": "paraphrase", "drift_max_share": 0.3}
+{"query": "xd cau duong", "expected": {"topic": "xây dựng cầu đường"}, "cat": "no_diacritics"}
+{"query": "mua sam thiet bi benh vien", "expected": {"topic": "mua sắm thiết bị bệnh viện"}, "cat": "no_diacritics"}
+{"query": "thuốc", "expected": {"topic": "thuốc"}, "cat": "very_short", "judge": "0=không liên quan, 1=chung chung y tế, 2=thuốc rõ ràng"}
+{"query": "đèn LED", "expected": {"topic": "đèn LED"}, "cat": "very_short"}
+{"query": "xây sân bay ở Cà Mau dưới 1 triệu", "expected": {"total": 0, "no_silent_relaxation": true}, "cat": "impossible"}
+{"query": "xây mới không phải sửa chữa", "expected": {"topic": "xây mới", "filters": {"category_exclude": ["sửa chữa"]}}, "cat": "negation_topic"}
+{"query": "CCTV", "expected": {"topic": "CCTV"}, "cat": "acronym"}
+{"query": "IoT", "expected": {"topic": "IoT"}, "cat": "acronym"}
+{"query": "gói thầu xây dựng", "expected": {"topic": "xây dựng"}, "cat": "too_broad", "asks_clarification": true}
+{"query": "thiết bị y tế ở Hà Nội năm 2024 dưới 10 tỷ", "expected": {"topic": "thiết bị y tế", "filters": {"location": {"include": ["101"]}, "year": 2024, "price_max": 10000000000}}, "cat": "multiple_filters"}
+{"query": "tư vấn giám sát xây dựng trường học tại các tỉnh miền núi phía Bắc năm 2023", "expected": {"topic": "tư vấn giám sát xây dựng trường học"}, "cat": "long_query"}
+{"query": "mua sắm máy tính không phải laptop", "expected": {"topic": "mua sắm máy tính", "filters": {"category_exclude": ["laptop"]}}, "cat": "negation"}
+{"query": "xây dựng và sửa chữa đường", "expected": {"topic": "xây dựng sửa chữa đường"}, "cat": "multi_intent"}
+{"query": "thiết bị PCCC", "expected": {"topic": "thiết bị PCCC"}, "cat": "acronym_vietnamese"}
+{"query": "gói thầu ERP", "expected": {"topic": "ERP"}, "cat": "acronym_english"}
+{"query": "cung cấp trang thiết bị cho bệnh viện đa khoa khu vực", "expected": {"topic": "trang thiết bị bệnh viện"}, "cat": "long_specific"}
+{"query": "xây dựng cơ sở hạ tầng", "expected": {"topic": "xây dựng cơ sở hạ tầng"}, "cat": "broad_category"}
+{"query": "thuê xe ô tô", "expected": {"topic": "thuê xe"}, "cat": "service_not_purchase"}
+{"query": "sửa chữa cầu", "expected": {"topic": "sửa chữa cầu"}, "cat": "maintenance_not_construction"}
+{"query": "ISO 9001", "expected": {"topic": "ISO 9001"}, "cat": "standard_code"}
+{"query": "vật liệu xây dựng xi măng", "expected": {"topic": "vật liệu xây dựng xi măng"}, "cat": "material_specific"}
+{"query": "thi công lắp đặt hệ thống điện", "expected": {"topic": "thi công lắp đặt điện"}, "cat": "installation"}
+{"query": "bảo trì bảo dưỡng thiết bị", "expected": {"topic": "bảo trì bảo dưỡng"}, "cat": "maintenance"}
