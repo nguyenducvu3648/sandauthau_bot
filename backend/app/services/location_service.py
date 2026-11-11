@@ -1,19 +1,20 @@
-"""Location mapping service - V2 với multi-code mapping."""
+"""Location mapping service - mã tỉnh lấy từ ES thực tế."""
 import json
 import os
 import unicodedata
 from typing import Optional, List
 
 class LocationService:
-    """Map location names to codes (v2: mỗi tỉnh có nhiều codes)."""
+    """Map location names to codes (mỗi tỉnh 1 mã chính có data trong ES)."""
 
     _provinces = None
 
     @classmethod
     def _load_provinces(cls):
         if cls._provinces is None:
-            # provinces_34.json: 34 tỉnh sau sát nhập với mapping codes cũ + mới
-            path = os.path.join(os.path.dirname(__file__), "..", "..", "config", "provinces_34.json")
+            # provinces.json: sinh từ ES thực tế (script scripts/build_provinces.py)
+            # Mỗi tỉnh có ĐÚNG 1 mã chính - mã duy nhất có data trong index.
+            path = os.path.join(os.path.dirname(__file__), "..", "..", "config", "provinces.json")
             with open(path, "r", encoding="utf-8") as f:
                 cls._provinces = json.load(f)
         return cls._provinces

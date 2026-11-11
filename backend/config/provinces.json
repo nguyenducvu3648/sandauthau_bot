@@ -1,80 +1,706 @@
 {
   "Hà Nội": {
-    "code": "01",
-    "aliases": ["HN", "Thủ đô", "TP Hà Nội", "Hanoi", "ha noi"]
+    "codes": [
+      "101"
+    ],
+    "aliases": [
+      "ha noi",
+      "hanoi",
+      "hn",
+      "thanh pho ha noi",
+      "thu do",
+      "thu đo",
+      "tp ha noi"
+    ],
+    "search_keys": [],
+    "doc_count": 69036
   },
-  "TP.HCM": {
-    "code": "79",
-    "aliases": ["HCM", "Sài Gòn", "TPHCM", "TP HCM", "Hồ Chí Minh", "Saigon", "sai gon", "hcm"]
+  "Hồ Chí Minh": {
+    "codes": [
+      "701"
+    ],
+    "aliases": [
+      "hcm",
+      "ho chi minh",
+      "sai gon",
+      "saigon",
+      "thanh pho ho chi minh",
+      "tp hcm",
+      "tp. ho chi minh",
+      "tphcm"
+    ],
+    "search_keys": [],
+    "doc_count": 39020
   },
-  "Đà Nẵng": {
-    "code": "48",
-    "aliases": ["Da Nang", "ĐN", "da nang"]
+  "Thanh Hoá": {
+    "codes": [
+      "401"
+    ],
+    "aliases": [
+      "thanh hoa"
+    ],
+    "search_keys": [],
+    "doc_count": 13071
+  },
+  "Bà Rịa - Vũng Tàu": {
+    "codes": [
+      "717"
+    ],
+    "aliases": [
+      "ba ria",
+      "ba ria - vung tau",
+      "brvt",
+      "brvtvt",
+      "vung tau"
+    ],
+    "search_keys": [],
+    "doc_count": 12986
+  },
+  "Quảng Ninh": {
+    "codes": [
+      "225"
+    ],
+    "aliases": [
+      "ha long",
+      "halong",
+      "quang ninh"
+    ],
+    "search_keys": [],
+    "doc_count": 12373
   },
   "Hải Phòng": {
-    "code": "31",
-    "aliases": ["Hai Phong", "HP", "hai phong"]
+    "codes": [
+      "103"
+    ],
+    "aliases": [
+      "hai phong",
+      "haiphong",
+      "hp",
+      "thanh pho hai phong",
+      "tp. hai phong"
+    ],
+    "search_keys": [],
+    "doc_count": 12313
+  },
+  "Nghệ An": {
+    "codes": [
+      "403"
+    ],
+    "aliases": [
+      "nghe an",
+      "tp vinh",
+      "vinh"
+    ],
+    "search_keys": [],
+    "doc_count": 11023
+  },
+  "Đồng Nai": {
+    "codes": [
+      "713"
+    ],
+    "aliases": [
+      "dong nai",
+      "đong nai"
+    ],
+    "search_keys": [],
+    "doc_count": 9447
+  },
+  "Đà Nẵng": {
+    "codes": [
+      "501"
+    ],
+    "aliases": [
+      "da nang",
+      "danang",
+      "thanh pho đa nang",
+      "tp. đa nang",
+      "đa nang",
+      "đn"
+    ],
+    "search_keys": [],
+    "doc_count": 8508
+  },
+  "Hưng Yên": {
+    "codes": [
+      "109"
+    ],
+    "aliases": [
+      "hung yen"
+    ],
+    "search_keys": [],
+    "doc_count": 8136
+  },
+  "Quảng Nam": {
+    "codes": [
+      "503"
+    ],
+    "aliases": [
+      "quang nam"
+    ],
+    "search_keys": [],
+    "doc_count": 7734
+  },
+  "Bắc Giang": {
+    "codes": [
+      "221"
+    ],
+    "aliases": [
+      "bac giang"
+    ],
+    "search_keys": [],
+    "doc_count": 7652
+  },
+  "Đăk Lăk": {
+    "codes": [
+      "605"
+    ],
+    "aliases": [
+      "dak lak",
+      "daklak",
+      "đak lak"
+    ],
+    "search_keys": [],
+    "doc_count": 7452
+  },
+  "Thái Nguyên": {
+    "codes": [
+      "215"
+    ],
+    "aliases": [
+      "thai nguyen"
+    ],
+    "search_keys": [],
+    "doc_count": 7168
+  },
+  "Hải Dương": {
+    "codes": [
+      "107"
+    ],
+    "aliases": [
+      "hai duong"
+    ],
+    "search_keys": [],
+    "doc_count": 6841
+  },
+  "Vĩnh Phúc": {
+    "codes": [
+      "219"
+    ],
+    "aliases": [
+      "vinh phuc"
+    ],
+    "search_keys": [],
+    "doc_count": 6584
+  },
+  "Thừa Thiên Huế": {
+    "codes": [
+      "411"
+    ],
+    "aliases": [
+      "hue",
+      "thua thien hue",
+      "tp hue"
+    ],
+    "search_keys": [],
+    "doc_count": 6453
+  },
+  "Khánh Hoà": {
+    "codes": [
+      "511"
+    ],
+    "aliases": [
+      "khanh hoa",
+      "nha trang"
+    ],
+    "search_keys": [],
+    "doc_count": 6383
+  },
+  "Ninh Bình": {
+    "codes": [
+      "117"
+    ],
+    "aliases": [
+      "ninh binh"
+    ],
+    "search_keys": [],
+    "doc_count": 6370
+  },
+  "Lâm Đồng": {
+    "codes": [
+      "703"
+    ],
+    "aliases": [
+      "da lat",
+      "lam dong",
+      "lam đong",
+      "đa lat"
+    ],
+    "search_keys": [],
+    "doc_count": 6164
+  },
+  "Bình Dương": {
+    "codes": [
+      "711"
+    ],
+    "aliases": [
+      "bd",
+      "binh duong",
+      "thu dau moc"
+    ],
+    "search_keys": [],
+    "doc_count": 6160
+  },
+  "Bình Định": {
+    "codes": [
+      "507"
+    ],
+    "aliases": [
+      "binh dinh",
+      "binh đinh"
+    ],
+    "search_keys": [],
+    "doc_count": 6004
+  },
+  "Sơn La": {
+    "codes": [
+      "303"
+    ],
+    "aliases": [
+      "son la"
+    ],
+    "search_keys": [],
+    "doc_count": 5840
+  },
+  "Phú Thọ": {
+    "codes": [
+      "217"
+    ],
+    "aliases": [
+      "phu tho"
+    ],
+    "search_keys": [],
+    "doc_count": 5815
+  },
+  "Lào Cai": {
+    "codes": [
+      "205"
+    ],
+    "aliases": [
+      "lao cai"
+    ],
+    "search_keys": [],
+    "doc_count": 5806
+  },
+  "Long An": {
+    "codes": [
+      "801"
+    ],
+    "aliases": [
+      "long an"
+    ],
+    "search_keys": [],
+    "doc_count": 5746
+  },
+  "Hà Tĩnh": {
+    "codes": [
+      "405"
+    ],
+    "aliases": [
+      "ha tinh"
+    ],
+    "search_keys": [],
+    "doc_count": 5627
+  },
+  "Gia Lai": {
+    "codes": [
+      "603"
+    ],
+    "aliases": [
+      "gia lai"
+    ],
+    "search_keys": [],
+    "doc_count": 5480
+  },
+  "Kiên Giang": {
+    "codes": [
+      "813"
+    ],
+    "aliases": [
+      "kien giang"
+    ],
+    "search_keys": [],
+    "doc_count": 5393
+  },
+  "Bình Thuận": {
+    "codes": [
+      "715"
+    ],
+    "aliases": [
+      "binh thuan"
+    ],
+    "search_keys": [],
+    "doc_count": 5225
+  },
+  "Thái Bình": {
+    "codes": [
+      "115"
+    ],
+    "aliases": [
+      "thai binh"
+    ],
+    "search_keys": [],
+    "doc_count": 5207
+  },
+  "Hoà Bình": {
+    "codes": [
+      "305"
+    ],
+    "aliases": [
+      "hoa binh"
+    ],
+    "search_keys": [],
+    "doc_count": 5109
+  },
+  "Bình Phước": {
+    "codes": [
+      "707"
+    ],
+    "aliases": [
+      "binh phuoc"
+    ],
+    "search_keys": [],
+    "doc_count": 5043
+  },
+  "Quảng Bình": {
+    "codes": [
+      "407"
+    ],
+    "aliases": [
+      "quang binh"
+    ],
+    "search_keys": [],
+    "doc_count": 5021
+  },
+  "Quảng Ngãi": {
+    "codes": [
+      "505"
+    ],
+    "aliases": [
+      "quang ngai"
+    ],
+    "search_keys": [],
+    "doc_count": 4875
+  },
+  "Lạng Sơn": {
+    "codes": [
+      "209"
+    ],
+    "aliases": [
+      "lang son"
+    ],
+    "search_keys": [],
+    "doc_count": 4677
+  },
+  "Tiền Giang": {
+    "codes": [
+      "807"
+    ],
+    "aliases": [
+      "tien giang"
+    ],
+    "search_keys": [],
+    "doc_count": 4642
+  },
+  "Bắc Ninh": {
+    "codes": [
+      "223"
+    ],
+    "aliases": [
+      "bac ninh"
+    ],
+    "search_keys": [],
+    "doc_count": 4468
+  },
+  "Cà Mau": {
+    "codes": [
+      "823"
+    ],
+    "aliases": [
+      "ca mau"
+    ],
+    "search_keys": [],
+    "doc_count": 4455
+  },
+  "Trà Vinh": {
+    "codes": [
+      "817"
+    ],
+    "aliases": [
+      "tra vinh"
+    ],
+    "search_keys": [],
+    "doc_count": 4426
   },
   "Cần Thơ": {
-    "code": "92",
-    "aliases": ["Can Tho", "CT", "can tho"]
+    "codes": [
+      "815"
+    ],
+    "aliases": [
+      "can tho",
+      "cantho",
+      "ct",
+      "thanh pho can tho",
+      "tp. can tho"
+    ],
+    "search_keys": [],
+    "doc_count": 4422
   },
-  "An Giang": {"code": "89", "aliases": ["an giang"]},
-  "Bà Rịa - Vũng Tàu": {"code": "77", "aliases": ["BRVT", "Vũng Tàu", "vung tau", "ba ria"]},
-  "Bắc Giang": {"code": "24", "aliases": ["bac giang"]},
-  "Bắc Kạn": {"code": "06", "aliases": ["bac kan"]},
-  "Bạc Liêu": {"code": "95", "aliases": ["bac lieu"]},
-  "Bắc Ninh": {"code": "27", "aliases": ["bac ninh"]},
-  "Bến Tre": {"code": "83", "aliases": ["ben tre"]},
-  "Bình Dương": {"code": "74", "aliases": ["binh duong", "BD"]},
-  "Bình Định": {"code": "52", "aliases": ["binh dinh"]},
-  "Bình Phước": {"code": "70", "aliases": ["binh phuoc"]},
-  "Bình Thuận": {"code": "60", "aliases": ["binh thuan"]},
-  "Cà Mau": {"code": "96", "aliases": ["ca mau"]},
-  "Cao Bằng": {"code": "04", "aliases": ["cao bang"]},
-  "Đắk Lắk": {"code": "66", "aliases": ["dak lak", "daklak"]},
-  "Đắk Nông": {"code": "67", "aliases": ["dak nong", "daknong"]},
-  "Điện Biên": {"code": "11", "aliases": ["dien bien"]},
-  "Đồng Nai": {"code": "75", "aliases": ["dong nai"]},
-  "Đồng Tháp": {"code": "87", "aliases": ["dong thap"]},
-  "Gia Lai": {"code": "64", "aliases": ["gia lai"]},
-  "Hà Giang": {"code": "02", "aliases": ["ha giang"]},
-  "Hà Nam": {"code": "35", "aliases": ["ha nam"]},
-  "Hà Tĩnh": {"code": "42", "aliases": ["ha tinh"]},
-  "Hải Dương": {"code": "30", "aliases": ["hai duong"]},
-  "Hậu Giang": {"code": "93", "aliases": ["hau giang"]},
-  "Hòa Bình": {"code": "17", "aliases": ["hoa binh"]},
-  "Hưng Yên": {"code": "33", "aliases": ["hung yen"]},
-  "Khánh Hòa": {"code": "56", "aliases": ["khanh hoa", "Nha Trang", "nha trang"]},
-  "Kiên Giang": {"code": "91", "aliases": ["kien giang"]},
-  "Kon Tum": {"code": "62", "aliases": ["kon tum", "kontum"]},
-  "Lai Châu": {"code": "12", "aliases": ["lai chau"]},
-  "Lâm Đồng": {"code": "68", "aliases": ["lam dong", "Đà Lạt", "da lat"]},
-  "Lạng Sơn": {"code": "20", "aliases": ["lang son"]},
-  "Lào Cai": {"code": "10", "aliases": ["lao cai"]},
-  "Long An": {"code": "80", "aliases": ["long an"]},
-  "Nam Định": {"code": "36", "aliases": ["nam dinh"]},
-  "Nghệ An": {"code": "40", "aliases": ["nghe an"]},
-  "Ninh Bình": {"code": "37", "aliases": ["ninh binh"]},
-  "Ninh Thuận": {"code": "58", "aliases": ["ninh thuan"]},
-  "Phú Thọ": {"code": "25", "aliases": ["phu tho"]},
-  "Phú Yên": {"code": "54", "aliases": ["phu yen"]},
-  "Quảng Bình": {"code": "44", "aliases": ["quang binh"]},
-  "Quảng Nam": {"code": "49", "aliases": ["quang nam"]},
-  "Quảng Ngãi": {"code": "51", "aliases": ["quang ngai"]},
-  "Quảng Ninh": {"code": "22", "aliases": ["quang ninh", "Hạ Long", "ha long"]},
-  "Quảng Trị": {"code": "45", "aliases": ["quang tri"]},
-  "Sóc Trăng": {"code": "94", "aliases": ["soc trang"]},
-  "Sơn La": {"code": "14", "aliases": ["son la"]},
-  "Tây Ninh": {"code": "72", "aliases": ["tay ninh"]},
-  "Thái Bình": {"code": "34", "aliases": ["thai binh"]},
-  "Thái Nguyên": {"code": "19", "aliases": ["thai nguyen"]},
-  "Thanh Hóa": {"code": "38", "aliases": ["thanh hoa"]},
-  "Thừa Thiên Huế": {"code": "46", "aliases": ["Huế", "hue", "thua thien hue"]},
-  "Tiền Giang": {"code": "82", "aliases": ["tien giang"]},
-  "Trà Vinh": {"code": "84", "aliases": ["tra vinh"]},
-  "Tuyên Quang": {"code": "08", "aliases": ["tuyen quang"]},
-  "Vĩnh Long": {"code": "86", "aliases": ["vinh long"]},
-  "Vĩnh Phúc": {"code": "26", "aliases": ["vinh phuc"]},
-  "Yên Bái": {"code": "15", "aliases": ["yen bai"]}
+  "Điện Biên": {
+    "codes": [
+      "301"
+    ],
+    "aliases": [
+      "dien bien",
+      "đien bien"
+    ],
+    "search_keys": [],
+    "doc_count": 4264
+  },
+  "Đồng Tháp": {
+    "codes": [
+      "803"
+    ],
+    "aliases": [
+      "dong thap",
+      "đong thap"
+    ],
+    "search_keys": [],
+    "doc_count": 4136
+  },
+  "Quảng Trị": {
+    "codes": [
+      "409"
+    ],
+    "aliases": [
+      "quang tri"
+    ],
+    "search_keys": [],
+    "doc_count": 4048
+  },
+  "Cao Bằng": {
+    "codes": [
+      "203"
+    ],
+    "aliases": [
+      "cao bang"
+    ],
+    "search_keys": [],
+    "doc_count": 3958
+  },
+  "Tây Ninh": {
+    "codes": [
+      "709"
+    ],
+    "aliases": [
+      "tay ninh"
+    ],
+    "search_keys": [],
+    "doc_count": 3895
+  },
+  "Nam Định": {
+    "codes": [
+      "113"
+    ],
+    "aliases": [
+      "nam dinh",
+      "nam đinh"
+    ],
+    "search_keys": [],
+    "doc_count": 3793
+  },
+  "Kon Tum": {
+    "codes": [
+      "601"
+    ],
+    "aliases": [
+      "kon tum",
+      "kontum"
+    ],
+    "search_keys": [],
+    "doc_count": 3758
+  },
+  "Hà Giang": {
+    "codes": [
+      "201"
+    ],
+    "aliases": [
+      "ha giang"
+    ],
+    "search_keys": [],
+    "doc_count": 3703
+  },
+  "Phú Yên": {
+    "codes": [
+      "509"
+    ],
+    "aliases": [
+      "phu yen"
+    ],
+    "search_keys": [],
+    "doc_count": 3644
+  },
+  "Tuyên Quang": {
+    "codes": [
+      "211"
+    ],
+    "aliases": [
+      "tuyen quang"
+    ],
+    "search_keys": [],
+    "doc_count": 3629
+  },
+  "An Giang": {
+    "codes": [
+      "805"
+    ],
+    "aliases": [
+      "an giang"
+    ],
+    "search_keys": [],
+    "doc_count": 3579
+  },
+  "Sóc Trăng": {
+    "codes": [
+      "819"
+    ],
+    "aliases": [
+      "soc trang"
+    ],
+    "search_keys": [],
+    "doc_count": 3532
+  },
+  "Đăk Nông": {
+    "codes": [
+      "606"
+    ],
+    "aliases": [
+      "dak nong",
+      "daknong",
+      "đak nong"
+    ],
+    "search_keys": [],
+    "doc_count": 3483
+  },
+  "Hà Nam": {
+    "codes": [
+      "111"
+    ],
+    "aliases": [
+      "ha nam"
+    ],
+    "search_keys": [],
+    "doc_count": 3452
+  },
+  "Yên Bái": {
+    "codes": [
+      "213"
+    ],
+    "aliases": [
+      "yen bai"
+    ],
+    "search_keys": [],
+    "doc_count": 3291
+  },
+  "Lai Châu": {
+    "codes": [
+      "302"
+    ],
+    "aliases": [
+      "lai chau"
+    ],
+    "search_keys": [],
+    "doc_count": 3288
+  },
+  "Bến Tre": {
+    "codes": [
+      "811"
+    ],
+    "aliases": [
+      "ben tre"
+    ],
+    "search_keys": [],
+    "doc_count": 3235
+  },
+  "Ninh Thuận": {
+    "codes": [
+      "705"
+    ],
+    "aliases": [
+      "ninh thuan"
+    ],
+    "search_keys": [],
+    "doc_count": 2885
+  },
+  "Hậu Giang": {
+    "codes": [
+      "816"
+    ],
+    "aliases": [
+      "hau giang"
+    ],
+    "search_keys": [],
+    "doc_count": 2788
+  },
+  "Vĩnh Long": {
+    "codes": [
+      "809"
+    ],
+    "aliases": [
+      "vinh long"
+    ],
+    "search_keys": [],
+    "doc_count": 2764
+  },
+  "Bạc Liêu": {
+    "codes": [
+      "821"
+    ],
+    "aliases": [
+      "bac lieu"
+    ],
+    "search_keys": [],
+    "doc_count": 2455
+  },
+  "Bắc Kạn": {
+    "codes": [
+      "207"
+    ],
+    "aliases": [
+      "bac kan"
+    ],
+    "search_keys": [],
+    "doc_count": 2442
+  },
+  "Toàn quốc": {
+    "codes": [
+      "824"
+    ],
+    "aliases": [
+      "Toàn quốc",
+      "toàn quốc"
+    ],
+    "search_keys": [],
+    "doc_count": 1626
+  },
+  "Ngoài lãnh thổ Việt Nam": {
+    "codes": [
+      "825"
+    ],
+    "aliases": [
+      "Ngoài lãnh thổ Việt Nam",
+      "ngoài lãnh thổ việt nam"
+    ],
+    "search_keys": [],
+    "doc_count": 256
+  }
 }
