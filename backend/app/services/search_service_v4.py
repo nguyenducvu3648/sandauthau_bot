@@ -609,21 +609,25 @@ class SearchExecutor:
         topic: str,
         filters: Dict[str, Any],
         k: int = 40
-    ) -> Tuple[List[str], Dict[str, float], int]:
-        """Hybrid search: BM25 + vector parallel, trả ranked doc IDs + scores + total_matched."""
+    ) -> Tuple[List[str], Dict[str, float], int, Dict[str, Any]]:
+        """Hybrid search: BM25 + vector parallel, trả ranked doc IDs + scores + total_matched + branch_info."""
         import asyncio
         from concurrent.futures import ThreadPoolExecutor
 
         fc = self._build_filter_clauses(filters)
 
-        # BM25 query
+        # BM25 query - loại function words, thêm minimum_should_match
+        FUNCTION_WORDS = {"các", "của", "cho", "và", "trong", "tại", "về", "với", "được", "có", "là", "để", "từ", "theo", "đến", "bởi", "như", "hay", "hoặc", "thì", "khi", "nếu", "mà", "đã", "sẽ", "đang", "giữa", "khu", "vực"}
+        clean_topic = " ".join(w for w in topic.split() if w.lower() not in FUNCTION_WORDS)
+
         bm25_bool = {
             "must": {
                 "multi_match": {
-                    "query": topic,
+                    "query": clean_topic or topic,  # fallback nếu toàn function words
                     "fields": ["search_text^3", "bidName^2", "procuringEntityName"],
                     "fuzziness": "AUTO",
-                    "prefix_length": 2
+                    "prefix_length": 2,
+                    "minimum_should_match": "60%"
                 }
             }
         }
@@ -672,7 +676,7 @@ class SearchExecutor:
                     body={"knn": knn_clause, "size": k, "track_total_hits": True}
                 )
             except Exception as e:
-                logger.warning(f"Vector search failed: {e}")
+                logger.error(f"Vector search failed: {e}", exc_info=True)
                 return None
 
         # Run parallel
@@ -684,19 +688,36 @@ class SearchExecutor:
             vector_result = vector_future.result()
 
         bm25_ids = [hit["_id"] for hit in bm25_result["hits"]["hits"]]
+        bm25_scores = {hit["_id"]: hit["_score"] for hit in bm25_result["hits"]["hits"]}
         total_matched = bm25_result["hits"]["total"]["value"]
 
         vector_ids = []
+        vector_scores = {}
+        vector_error = None
         if vector_result:
             vector_ids = [hit["_id"] for hit in vector_result.get("hits", {}).get("hits", [])]
-            # Lấy max của BM25 và vector total
+            vector_scores = {hit["_id"]: hit["_score"] for hit in vector_result.get("hits", {}).get("hits", [])}
             vector_total = vector_result.get("hits", {}).get("total", {}).get("value", 0)
             total_matched = max(total_matched, vector_total)
+        else:
+            vector_error = "vector_failed"
 
         # RRF
-        merged_ids, scores = self._rrf(bm25_ids, vector_ids, k=60)
+        merged_ids, rrf_scores = self._rrf(bm25_ids, vector_ids, k=60)
 
-        return merged_ids[:50], scores, total_matched
+        # Branch info: thứ hạng từng nhánh + điểm RRF
+        branch_info = {
+            "bm25_count": len(bm25_ids),
+            "vector_count": len(vector_ids),
+            "vector_status": "ok" if vector_ids else ("degraded" if vector_error else "empty"),
+            "bm25_ranks": {doc_id: rank for rank, doc_id in enumerate(bm25_ids, 1)},
+            "vector_ranks": {doc_id: rank for rank, doc_id in enumerate(vector_ids, 1)},
+            "bm25_scores": bm25_scores,
+            "vector_scores": vector_scores,
+            "rrf_scores": rrf_scores,
+        }
+
+        return merged_ids[:50], rrf_scores, total_matched, branch_info
 
     def _rrf(
         self,
@@ -978,6 +999,7 @@ class SearchServiceV4:
         if analysis.sort and method == "hybrid":
             method = "filter_sorted"
 
+        scores_map = {}  # Init để tránh undefined khi không vào hybrid path
         if method == "filter_only":
             bids, total = self.executor.search_filter_only(
                 merged_filters,
@@ -994,12 +1016,14 @@ class SearchServiceV4:
             timings["search"] = (time.time() - t4) * 1000
 
         elif method == "hybrid":
-            ranked_ids, scores, total = self.executor.search_hybrid(topic, merged_filters)
+            ranked_ids, scores, total, branch_info = self.executor.search_hybrid(topic, merged_filters)
             scores_map = scores
             timings["search"] = (time.time() - t4) * 1000
+            timings["branch_info"] = branch_info
 
             # STEP 5: Conditional rerank
             t5 = time.time()
+            final_scores = None  # Track xem có rerank không
             if total > 5 and scores_map:
                 now = datetime.now()
                 docs_for_rerank = self._fetch_by_ids(ranked_ids[:50])
@@ -1040,8 +1064,37 @@ class SearchServiceV4:
             else:
                 timings["rerank"] = 0
 
+            # Deduplicate theo bidCode trước khi cắt top 10
             t6 = time.time()
-            bids = self._fetch_by_ids(ranked_ids[:10])
+            all_docs = self._fetch_by_ids(ranked_ids[:50])
+
+            # Map RRF scores vào docs (ES trả về _score=0 khi fetch by IDs)
+            # Dùng final_scores nếu đã rerank, không thì dùng scores_map gốc
+            score_source = final_scores if final_scores is not None else scores_map
+            for doc in all_docs:
+                doc_id = str(doc.get("_id") or doc.get("mongo_id"))
+                rrf_score = score_source.get(doc_id, 0.0)
+                doc["_score"] = rrf_score
+                doc["rrf_score"] = rrf_score
+                doc["score"] = rrf_score
+
+            seen_codes = set()
+            unique_bids = []
+            for doc in all_docs:
+                code = doc.get("bidCode")
+                if code and code not in seen_codes:
+                    seen_codes.add(code)
+                    unique_bids.append(doc)
+                elif not code:
+                    unique_bids.append(doc)
+                if len(unique_bids) >= 10:
+                    break
+            bids = unique_bids[:10]
+
+            # ponytail: Debug print, xóa sau khi fix
+            if bids:
+                print(f"[DEBUG] First bid before return: _score={bids[0].get('_score')}, rrf_score={bids[0].get('rrf_score')}, score={bids[0].get('score')}, mongo_id={bids[0].get('mongo_id')}")
+
             timings["fetch_final"] = (time.time() - t6) * 1000
 
         else:
@@ -1061,7 +1114,7 @@ class SearchServiceV4:
                         # Retry without price filter
                         relaxed = {k: v for k, v in merged_filters.items() if k not in ["price_min", "price_max"]}
                         if topic:
-                            ranked_ids, scores, total_matched = self.executor.search_hybrid(topic, relaxed)
+                            ranked_ids, scores, total_matched, _ = self.executor.search_hybrid(topic, relaxed)
                             if len(ranked_ids) > 0:
                                 bids = self._fetch_by_ids(ranked_ids[:10])
                                 total = total_matched
@@ -1073,7 +1126,7 @@ class SearchServiceV4:
                     relaxed = {k: v for k, v in merged_filters.items() if k != "year"}
                     total_matched = 0
                     if topic:
-                        ranked_ids, scores, total_matched = self.executor.search_hybrid(topic, relaxed)
+                        ranked_ids, scores, total_matched, _ = self.executor.search_hybrid(topic, relaxed)
                     else:
                         bids, total_new = self.executor.search_filter_only(relaxed, analysis.sort)
                         total = total_new
@@ -1289,7 +1342,7 @@ class SearchServiceV4:
         return self._fetch_by_ids([ranked_ids[pos]])
 
     def _fetch_by_ids(self, doc_ids: List[str]) -> List[Dict]:
-        """Fetch documents by IDs, include _id field."""
+        """Fetch documents by IDs, include _id and mongo_id fields."""
         if not doc_ids:
             return []
 
@@ -1303,5 +1356,6 @@ class SearchServiceV4:
             if doc.get("found"):
                 d = doc["_source"]
                 d["_id"] = doc["_id"]
+                d["mongo_id"] = doc["_id"]  # Router expects mongo_id
                 docs.append(d)
         return docs

@@ -584,7 +584,7 @@
       "category": "negation",
       "query": "thiết bị y tế trừ thuốc",
       "passed": true,
-      "total": 335820,
+      "total": 191324,
       "checks": {
         "topic_contains": true,
         "not_contains": true
@@ -599,7 +599,7 @@
         ]
       },
       "intent_source": "llm",
-      "top_result": "Gói thầu số 1 Mua sắm trang thiết bị y tế của Trung tâm y tế huyện Phú thiện  năm 2023"
+      "top_result": "Kiểm định, hiệu chuẩn, thử nghiệm thiết bị đo lường trang thiết bị y tế"
     },
     {
       "query_id": "h09_negation_04",

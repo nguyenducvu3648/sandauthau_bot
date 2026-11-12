@@ -1,0 +1,86 @@
+
+================================================================================
+Query: cải thiện lưu thông giữa các khu đô thị
+  Total: 433,733
+  Method: 
+  Returned: 10 docs
+
+  BM25 branch: 40 docs
+  Vector branch: 40 docs, status=ok
+  ⚠️  H3 POSSIBLE: Tất cả _score = 0, có thể do sort field
+
+  Top 3 xuất hiện ở BM25 rank:
+    1. Xây lắp
+    2. Cải tạo, nâng cấp hè đường Hàng Sắt và hè đường Bến Ngự, thành phố Nam Định
+    3. Gói thầu: Mua sắm vật tư thiết bị các loại đợt 4 năm 2023”
+Thuộc các công trình:
+
+================================================================================
+Query: nâng cao chất lượng khám chữa bệnh
+  Total: 326,403
+  Method: 
+  Returned: 10 docs
+
+  BM25 branch: 40 docs
+  Vector branch: 40 docs, status=ok
+  ⚠️  H3 POSSIBLE: Tất cả _score = 0, có thể do sort field
+
+  Top 3 xuất hiện ở BM25 rank:
+    1. Gói 3 - Cung cấp thiết bị điều trị tích cực chuyên sâu
+    2. Gói 2 - Cung cấp thiết bị điều trị tích cực
+    3. Gói thầu TB-01: Mua sắm các trang thiết bị đo lường-thử nghiệm thuộc lĩnh vực đo
+
+================================================================================
+Query: tăng cường năng lực đội ngũ giáo viên
+  Total: 364,007
+  Method: 
+  Returned: 10 docs
+
+  BM25 branch: 40 docs
+  Vector branch: 40 docs, status=ok
+  ⚠️  H3 POSSIBLE: Tất cả _score = 0, có thể do sort field
+
+  Top 3 xuất hiện ở BM25 rank:
+    1. Số hóa chương trình và tài liệu bồi dưỡng năng lực tiếng Anh (bậc 1-5) cho đội n
+    2. Tổ chức đào tạo nâng trình độ chuẩn của giáo viên tiểu học, giáo viên trung học 
+    3. Gói thầu: Tổ chức lớp bồi dưỡng nâng cao năng lực Tiếng Anh cho đội ngũ cán bộ, 
+
+================================================================================
+Query: đảm bảo nguồn nước sạch cho dân cư
+  Total: 134,560
+  Method: 
+  Returned: 10 docs
+
+  BM25 branch: 40 docs
+  Vector branch: 40 docs, status=ok
+  ⚠️  H3 POSSIBLE: Tất cả _score = 0, có thể do sort field
+
+  Top 3 xuất hiện ở BM25 rank:
+    1. Xây lắp tuyến ống cấp nước sạch cho người dân thị trấn Thủ Thừa
+    2. Xây lắp
+    3. Xây dựng mô hình trữ nước sạch quy mô hộ gia đình
+
+================================================================================
+Query: hiện đại hóa hạ tầng công nghệ thông tin
+  Total: 150,820
+  Method: 
+  Returned: 10 docs
+
+  BM25 branch: 40 docs
+  Vector branch: 40 docs, status=ok
+  ⚠️  H3 POSSIBLE: Tất cả _score = 0, có thể do sort field
+
+  Top 3 xuất hiện ở BM25 rank:
+    1. Cải tạo khu vực tiền sảnh và hạ tầng phụ trợ tại Trung tâm dữ liệu tỉnh
+    2. Thi công xây dựng và cung cấp, lắp đặt thiết bị mạng
+    3. Thi công và cung cấp thiết bị hạ tầng công nghệ thông tin
+
+
+================================================================================
+SUMMARY
+================================================================================
+Vector status OK: 5/5 queries
+Queries with all _score=0: 5/5
+
+🟢 Vector hoạt động bình thường
+🔴 H3 CONFIRMED: Tất cả queries có _score=0 → có sort field

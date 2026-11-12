@@ -391,7 +391,7 @@ async def search_v4(request: AutoSearchRequest):
     results = []
     for bid in result.bids:
         results.append(SearchResult(
-            score=bid.get("_score", bid.get("rrf_score", 0)),
+            score=bid.get("score", bid.get("_score", bid.get("rrf_score", 0))),
             mongo_id=bid.get("mongo_id", ""),
             bid_no=bid.get("bidNo"),
             bid_name=bid.get("bidName", ""),
@@ -416,7 +416,8 @@ async def search_v4(request: AutoSearchRequest):
         focus_rank=result.focus_rank,
         fast_path=result.fast_path,
         session_state=_session_state_view(result.session_state),
-        clarification=result.clarification
+        clarification=result.clarification,
+        timings=result.timings
     )
 
 @router.post("/v4/answer")

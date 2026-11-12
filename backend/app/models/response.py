@@ -70,3 +70,7 @@ class SearchResponse(BaseModel):
         None,
         description="Câu hỏi làm rõ khi query không rõ ràng hoặc có xung đột (conflict)",
     )
+    timings: Optional[Dict[str, Any]] = Field(
+        None,
+        description="Timing breakdown (search, rerank, branch_info)",
+    )
