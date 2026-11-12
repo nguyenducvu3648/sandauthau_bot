@@ -97,7 +97,11 @@ class IntentAnalyzerV2:
         if needs_llm:
             llm_result = await cls._analyze_with_llm(query, filters, residual)
             if llm_result:
-                filters = llm_result.get("filters", filters)
+                # Merge LLM filters vào regex filters (ưu tiên regex cho category)
+                llm_filters = llm_result.get("filters", {})
+                for key, value in llm_filters.items():
+                    if key not in filters or filters[key] is None:
+                        filters[key] = value
                 residual = llm_result.get("residual", residual)
 
         method = cls._choose_method(residual, code, filters)
@@ -212,6 +216,7 @@ QUAN TRỌNG:
 
         except Exception as e:
             # LLM fail → fallback regex
+            print(f"[DEBUG] LLM intent exception: {e}")
             return None
 
     @classmethod
@@ -256,20 +261,21 @@ QUAN TRỌNG:
         residual = query
         matched_spans = []  # [(start, end, text)] để loại bỏ
 
+        # Category + Location (dùng rule_intent để parse)
+        from app.services.rule_intent import parse as rule_parse
+        from app.services.location_service import LocationService
+        rule_result = rule_parse(query, province_lookup=LocationService._load_provinces())
+        if "category" in rule_result["filters"]:
+            filters["category"] = rule_result["filters"]["category"]
+        if "category_exclude" in rule_result["filters"]:
+            filters["category_exclude"] = rule_result["filters"]["category_exclude"]
+        if "location" in rule_result["filters"]:
+            filters["location"] = rule_result["filters"]["location"]
+
         # Year
         if match := re.search(r'năm\s+(\d{4})', query):
             filters["year"] = int(match.group(1))
             matched_spans.append((match.start(), match.end()))
-
-        # Location (validate với danh sách)
-        q_lower = query.lower()
-        for province in cls.PROVINCES:
-            if province.lower() in q_lower:
-                filters["location"] = province
-                # Tìm vị trí chính xác để loại bỏ
-                idx = q_lower.index(province.lower())
-                matched_spans.append((idx, idx + len(province)))
-                break
 
         # Bid form
         for form in cls.BID_FORMS:
@@ -331,6 +337,8 @@ QUAN TRỌNG:
         - Phủ định: "không", "ngoài", "trừ"
         - So sánh: "so sánh X và Y"
         - Thời gian tương đối: "sắp", "gần đây", "tháng này"
+        - Query dài (>100 chars) → topic phức tạp
+        - Category không được detect bởi rule → cần LLM refine
         """
         q = original_query.lower()
 
@@ -345,6 +353,20 @@ QUAN TRỌNG:
         # Thời gian tương đối
         relative_time = ["sắp", "gần đây", "tháng này", "năm ngoái", "tuần trước"]
         if any(word in q for word in relative_time):
+            return True
+
+        # Query dài có nhiều keywords → topic phức tạp cần LLM extract chính xác
+        if len(original_query) > 100:
+            return True
+
+        # Query có residual (chủ đề) nhưng rule không detect được category
+        # → có thể cần LLM để extract category từ ngữ cảnh
+        from app.services.rule_intent import parse as rule_parse
+        rule_result = rule_parse(original_query, province_lookup=None)
+        has_residual = len(residual.strip()) > 0
+        no_category = "category" not in rule_result["filters"]
+
+        if has_residual and no_category:
             return True
 
         return False
@@ -394,17 +416,34 @@ QUAN TRỌNG:
 Nhiệm vụ: Phân tích câu hỏi phức tạp và trả về JSON:
 {{
   "filters": {{
-    "location": "...",      // từ danh sách: {provinces_list}
-    "year": 2024,           // năm (int)
-    "bidForm": "...",       // từ danh sách: {bid_forms_list}
-    "min_price": 1000000,   // giá tối thiểu (VND)
-    "max_price": 5000000000 // giá tối đa (VND)
+    "location": "...",           // từ danh sách: {provinces_list}
+    "year": 2024,                // năm (int)
+    "bidForm": "...",            // từ danh sách: {bid_forms_list}
+    "category": "HH",            // MÃ loại (CHỈ dùng mã, KHÔNG dùng tên tiếng Việt)
+    "category_exclude": ["XL"],  // MÃ loại LOẠI TRỪ (CHỈ dùng mã)
+    "min_price": 1000000,        // giá tối thiểu (VND)
+    "max_price": 5000000000      // giá tối đa (VND)
   }},
-  "residual": "..."         // phần còn lại để search
+  "residual": "..."              // phần còn lại để search
 }}
 
+**MÃ loại gói thầu (investField) - QUAN TRỌNG: CHỈ dùng MÃ, KHÔNG dùng tên:**
+- "HH" = hàng hóa
+- "XL" = xây lắp
+- "TV" = tư vấn
+- "PTV" = phi tư vấn
+- "HON_HOP" = hỗn hợp
+- "KHAC" = khác
+
+**Ví dụ QUAN TRỌNG (phải tuân thủ chính xác):**
+- "hàng hóa không phải xây lắp" → {{"category": "HH", "category_exclude": ["XL"]}}
+- "không phải xây lắp" → {{"category_exclude": ["XL"]}} (KHÔNG có category)
+- "xây lắp Hà Nội" → {{"category": "XL", "location": "Hà Nội"}}
+
+**LƯU Ý: "không phải X" luôn dùng category_exclude, KHÔNG BAO GIỜ dùng location.exclude**
+
 **Xử lý đặc biệt:**
-- Phủ định ("không phải Hà Nội") → KHÔNG thêm location filter
+- Phủ định địa điểm ("không phải Hà Nội") → KHÔNG thêm location filter
 - So sánh ("so sánh X và Y") → residual giữ nguyên câu
 - Thời gian tương đối: "sắp hết hạn" → không có filter year
 - Đơn vị tiền: tỷ = 1,000,000,000 VND, triệu = 1,000,000 VND
@@ -417,7 +456,9 @@ Regex đã extract:
 - Filters: {json.dumps(regex_filters, ensure_ascii=False)}
 - Residual: "{regex_residual}"
 
-Kiểm tra và sửa lại nếu regex sai (đặc biệt: phủ định, so sánh, thời gian tương đối)."""
+QUAN TRỌNG: GIỮ NGUYÊN filters mà regex đã extract (đặc biệt category và category_exclude).
+CHỈ thêm filters mới mà regex bỏ sót (location, bidForm, price với phủ định/so sánh phức tạp).
+Trả về filters HOÀN CHỈNH (bao gồm cả regex filters + LLM bổ sung)."""
 
         try:
             response = await DeepSeekClient.chat(
@@ -431,6 +472,7 @@ Kiểm tra và sửa lại nếu regex sai (đặc biệt: phủ định, so sá
             )
 
             result = json.loads(response)
+            print(f"[DEBUG] LLM result: {json.dumps(result, ensure_ascii=False)}")
 
             # Validate structure
             if "filters" not in result:
@@ -442,5 +484,6 @@ Kiểm tra và sửa lại nếu regex sai (đặc biệt: phủ định, so sá
 
         except Exception as e:
             # LLM fail → fallback regex
+            print(f"[DEBUG] LLM intent exception: {e}")
             return None
 

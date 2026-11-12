@@ -1,0 +1,64 @@
+
+================================================================================
+Query 1: cải thiện lưu thông giữa các khu đô thị
+Total: 433733
+Intent: rule
+Method: ['hybrid']
+Filters: {}
+
+Top 10 results:
+1. [0.00] Xây lắp
+   Ben moi: ỦY BAN NHÂN DÂN XÃ HẢI LỰU
+2. [0.00] Cải tạo, nâng cấp hè đường Hàng Sắt và hè đường Bến Ngự, thành phố Nam Định
+   Ben moi: Phòng Quản lý đô thị
+3. [0.00] Gói thầu: Mua sắm vật tư thiết bị các loại đợt 4 năm 2023”
+Thuộc các công trình:
+   Ben moi: CÔNG TY ĐIỆN LỰC NGHỆ AN - CHI NHÁNH TỔNG CÔNG TY ĐIỆN LỰC M
+4. [0.00] Nâng cấp hệ thống mặt đường, vỉa hè các tuyến đường nội thị Khu trung tâm hành c
+   Ben moi: CÔNG TY TNHH ĐẦU TƯ PHÁT TRIỂN TRÍ HƯNG
+5. [0.00] Gói thầu: Mua sắm vật tư thiết bị các loại đợt 4 năm 2023”
+Thuộc các công trình:
+   Ben moi: CÔNG TY ĐIỆN LỰC NGHỆ AN - CHI NHÁNH TỔNG CÔNG TY ĐIỆN LỰC M
+6. [0.00] Đường giao thông + cầu trên tuyến
+   Ben moi: CÔNG TY CỔ PHẦN XÂY DỰNG KIỂM ĐỊNH THUẬN THÀNH
+7. [0.00] Gói thầu số 04.XL: Thi công xây dựng các hạng mục: (i). Cải tạo, nâng cấp đường 
+   Ben moi: Ban quản lý dự án đầu tư xây dựng huyện Hương Khê
+8. [0.00] Xây lắp + Đảm bảo giao thông
+   Ben moi: Phòng Kinh tế, Hạ tầng và Đô thị thành phố Phúc Yên
+9. [0.00] Cung cấp vật tư thiết bị và Thi công xây lắp
+   Ben moi: CÔNG TY ĐIỆN LỰC LÀO CAI - CHI NHÁNH TỔNG CÔNG TY ĐIỆN LỰC M
+10. [0.00] CĐT-XL01: Xây dựng cầu Mộc Hóa, Sa Đéc, Hồng Ngự, Mỏ Cày; cải tạo cầu Giồng Găng
+   Ben moi: Ban quản lý các dự án đường thủy
+
+Full result saved to semantic_result_1.json
+
+================================================================================
+Query 2: nâng cao chất lượng khám chữa bệnh
+Total: 326403
+Intent: rule
+Method: ['hybrid']
+Filters: {}
+
+Top 10 results:
+1. [0.00] Gói 3 - Cung cấp thiết bị điều trị tích cực chuyên sâu
+   Ben moi: BỆNH VIỆN NHI TRUNG ƯƠNG  
+2. [0.00] Gói 2 - Cung cấp thiết bị điều trị tích cực
+   Ben moi: BỆNH VIỆN NHI TRUNG ƯƠNG  
+3. [0.00] Gói thầu TB-01: Mua sắm các trang thiết bị đo lường-thử nghiệm thuộc lĩnh vực đo
+   Ben moi: Cục Tiêu chuẩn Đo lường Chất lượng/ Bộ Tổng Tham Mưu
+4. [0.00] Gói 3 - Cung cấp vật tư y tế kỹ thuật cao và can thiệp
+   Ben moi: BÊNH VIỆN NHI TRUNG ƯƠNG
+5. [0.00] Dịch vụ khám chữa bệnh
+   Ben moi: Trường Đại học Kỹ thuật Y-Dược Đà Nẵng
+6. [0.00] Gói thầu TB-02: Mua sắm các trang thiết bị đo lường-thử nghiệm thuộc lĩnh vực đo
+   Ben moi: Cục Tiêu chuẩn Đo lường Chất lượng/ Bộ Tổng Tham Mưu
+7. [0.00] Cung cấp dịch vụ khám chữa bệnh
+   Ben moi: Trường Đại học Kỹ thuật Y-Dược Đà Nẵng
+8. [0.00] Mua Vật tư y tế phục vụ công tác xét nghiệm
+   Ben moi: Bệnh viện đa khoa tỉnh Bình Phước
+9. [0.00] Gói sinh phẩm chẩn đoán sàng lọc bệnh nhiễm trùng -Phát hiện chất cấm
+   Ben moi: Trung tâm Y tế huyện Châu Thành
+10. [0.00] Mua bổ sung Vật tư y tế phục vụ công tác khám và điều trị
+   Ben moi: Bệnh viện đa khoa tỉnh Bình Phước
+
+Full result saved to semantic_result_2.json

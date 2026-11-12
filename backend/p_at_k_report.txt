@@ -1,0 +1,122 @@
+=== P@10 Measurement Results ===
+
+
+## Config: bm25_only
+Average P@10: 0.760
+
+
+Query: cải thiện lưu thông giữa các khu đô thị
+  P@10: 0.600 | Total: 433733 | Method: ['hybrid']
+  Top 3:
+    1. Xây lắp
+    2. Cải tạo, nâng cấp hè đường Hàng Sắt và hè đường Bến Ngự, thành phố Nam Định
+    3. Gói thầu: Mua sắm vật tư thiết bị các loại đợt 4 năm 2023”
+Thuộc các công trình:
+
+Query: nâng cao chất lượng khám chữa bệnh
+  P@10: 0.700 | Total: 326403 | Method: ['hybrid']
+  Top 3:
+    1. Gói 3 - Cung cấp thiết bị điều trị tích cực chuyên sâu
+    2. Gói 2 - Cung cấp thiết bị điều trị tích cực
+    3. Gói thầu TB-01: Mua sắm các trang thiết bị đo lường-thử nghiệm thuộc lĩnh vực đo
+
+Query: tăng cường năng lực đội ngũ giáo viên
+  P@10: 0.900 | Total: 364007 | Method: ['hybrid']
+  Top 3:
+    1. Số hóa chương trình và tài liệu bồi dưỡng năng lực tiếng Anh (bậc 1-5) cho đội n
+    2. Tổ chức đào tạo nâng trình độ chuẩn của giáo viên tiểu học, giáo viên trung học 
+    3. Gói thầu: Tổ chức lớp bồi dưỡng nâng cao năng lực Tiếng Anh cho đội ngũ cán bộ, 
+
+Query: đảm bảo nguồn nước sạch cho dân cư
+  P@10: 0.600 | Total: 399214 | Method: ['hybrid']
+  Top 3:
+    1. Xây lắp
+    2. Mua sắm học cụ, vật chất, văn phòng phẩm bảo đảm huấn luyện chuyên ngành Quân sự
+    3. Xây lắp
+
+Query: hiện đại hóa hạ tầng công nghệ thông tin
+  P@10: 1.000 | Total: 443374 | Method: ['hybrid']
+  Top 3:
+    1. Gói số 1: Thiết bị công nghệ thông tin
+    2. Hạng mục hạ tầng kỹ thuật công nghệ thông tin
+    3. Gói thầu số 01: Cung cấp trang thiết bị công nghệ thông tin; xây dựng Website và
+
+## Config: vector_only
+Average P@10: 0.760
+
+
+Query: cải thiện lưu thông giữa các khu đô thị
+  P@10: 0.600 | Total: 433733 | Method: ['hybrid']
+  Top 3:
+    1. Xây lắp
+    2. Cải tạo, nâng cấp hè đường Hàng Sắt và hè đường Bến Ngự, thành phố Nam Định
+    3. Gói thầu: Mua sắm vật tư thiết bị các loại đợt 4 năm 2023”
+Thuộc các công trình:
+
+Query: nâng cao chất lượng khám chữa bệnh
+  P@10: 0.700 | Total: 326403 | Method: ['hybrid']
+  Top 3:
+    1. Gói 3 - Cung cấp thiết bị điều trị tích cực chuyên sâu
+    2. Gói 2 - Cung cấp thiết bị điều trị tích cực
+    3. Gói thầu TB-01: Mua sắm các trang thiết bị đo lường-thử nghiệm thuộc lĩnh vực đo
+
+Query: tăng cường năng lực đội ngũ giáo viên
+  P@10: 0.900 | Total: 364007 | Method: ['hybrid']
+  Top 3:
+    1. Số hóa chương trình và tài liệu bồi dưỡng năng lực tiếng Anh (bậc 1-5) cho đội n
+    2. Tổ chức đào tạo nâng trình độ chuẩn của giáo viên tiểu học, giáo viên trung học 
+    3. Gói thầu: Tổ chức lớp bồi dưỡng nâng cao năng lực Tiếng Anh cho đội ngũ cán bộ, 
+
+Query: đảm bảo nguồn nước sạch cho dân cư
+  P@10: 0.600 | Total: 399214 | Method: ['hybrid']
+  Top 3:
+    1. Xây lắp
+    2. Mua sắm học cụ, vật chất, văn phòng phẩm bảo đảm huấn luyện chuyên ngành Quân sự
+    3. Xây lắp
+
+Query: hiện đại hóa hạ tầng công nghệ thông tin
+  P@10: 1.000 | Total: 443374 | Method: ['hybrid']
+  Top 3:
+    1. Gói số 1: Thiết bị công nghệ thông tin
+    2. Hạng mục hạ tầng kỹ thuật công nghệ thông tin
+    3. Gói thầu số 01: Cung cấp trang thiết bị công nghệ thông tin; xây dựng Website và
+
+## Config: hybrid
+Average P@10: 0.760
+
+
+Query: cải thiện lưu thông giữa các khu đô thị
+  P@10: 0.600 | Total: 433733 | Method: ['hybrid']
+  Top 3:
+    1. Xây lắp
+    2. Cải tạo, nâng cấp hè đường Hàng Sắt và hè đường Bến Ngự, thành phố Nam Định
+    3. Gói thầu: Mua sắm vật tư thiết bị các loại đợt 4 năm 2023”
+Thuộc các công trình:
+
+Query: nâng cao chất lượng khám chữa bệnh
+  P@10: 0.700 | Total: 326403 | Method: ['hybrid']
+  Top 3:
+    1. Gói 3 - Cung cấp thiết bị điều trị tích cực chuyên sâu
+    2. Gói 2 - Cung cấp thiết bị điều trị tích cực
+    3. Gói thầu TB-01: Mua sắm các trang thiết bị đo lường-thử nghiệm thuộc lĩnh vực đo
+
+Query: tăng cường năng lực đội ngũ giáo viên
+  P@10: 0.900 | Total: 364007 | Method: ['hybrid']
+  Top 3:
+    1. Số hóa chương trình và tài liệu bồi dưỡng năng lực tiếng Anh (bậc 1-5) cho đội n
+    2. Tổ chức đào tạo nâng trình độ chuẩn của giáo viên tiểu học, giáo viên trung học 
+    3. Gói thầu: Tổ chức lớp bồi dưỡng nâng cao năng lực Tiếng Anh cho đội ngũ cán bộ, 
+
+Query: đảm bảo nguồn nước sạch cho dân cư
+  P@10: 0.600 | Total: 399214 | Method: ['hybrid']
+  Top 3:
+    1. Xây lắp
+    2. Mua sắm học cụ, vật chất, văn phòng phẩm bảo đảm huấn luyện chuyên ngành Quân sự
+    3. Xây lắp
+
+Query: hiện đại hóa hạ tầng công nghệ thông tin
+  P@10: 1.000 | Total: 443374 | Method: ['hybrid']
+  Top 3:
+    1. Gói số 1: Thiết bị công nghệ thông tin
+    2. Hạng mục hạ tầng kỹ thuật công nghệ thông tin
+    3. Gói thầu số 01: Cung cấp trang thiết bị công nghệ thông tin; xây dựng Website và

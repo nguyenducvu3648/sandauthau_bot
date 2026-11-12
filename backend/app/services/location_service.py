@@ -62,7 +62,8 @@ class LocationService:
 
     @staticmethod
     def _deaccent(s: str) -> str:
-        """Bỏ dấu: 'Hà Nội' -> 'ha noi'."""
+        """Bỏ dấu: 'Hà Nội' -> 'ha noi'. Fix đ→d tường minh."""
+        s = s.replace("đ", "d").replace("Đ", "D")
         return "".join(c for c in unicodedata.normalize("NFD", s)
                        if unicodedata.category(c) != "Mn")
 

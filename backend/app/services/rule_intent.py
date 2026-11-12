@@ -26,6 +26,34 @@ _SORTS = [
     (re.compile(r'(mới nhất|gần đây nhất|mới đăng|mới nhất đây)', re.I), "newest"),
 ]
 
+# Loại gói thầu (investField) - khớp cụm dài trước
+_CATEGORIES = [
+    ("phi tư vấn", "PTV"),
+    ("tư vấn", "TV"),
+    ("xây lắp", "XL"),
+    ("hàng hóa", "HH"),
+    ("hỗn hợp", "HON_HOP"),
+    ("khác", "KHAC"),
+]
+
+# Keywords cho category detection (bổ sung cho exact match)
+_CATEGORY_KEYWORDS = {
+    "HH": [
+        r'\b(mua sắm|mua|cung cấp|thiết bị|máy móc|vật tư|hàng hóa|máy tính|phần mềm|'
+        r'thuốc|dược phẩm|y tế|văn phòng phẩm|đèn|led|ups|iot|erp|cctv|camera|servo)',
+    ],
+    "XL": [
+        r'\b(xây dựng|xây lắp|xây|lắp đặt|thi công|sửa chữa|nâng cấp|cải tạo|'
+        r'xd|cầu|đường|trường|bệnh viện|nhà|công trình|hạ tầng|điện|nước|'
+        r'chiếu sáng|giao thông)',
+    ],
+    "TV": [
+        r'\b(tư vấn|thiết kế|lập|khảo sát|giám sát|đào tạo|huấn luyện)',
+    ],
+}
+
+_CAT_NEGATION = re.compile(r'(không phải|ngoài|trừ|loại trừ)\s+(xây lắp|hàng hóa|tư vấn|phi tư vấn)', re.I)
+
 # Tín hiệu luật KHÔNG xử lý được -> cần LLM
 _NEGATION = re.compile(r'(không phải|không bao gồm|ngoài ra|\bngoài\b|\btrừ\b|loại trừ|except)', re.I)
 _COMPARE = re.compile(r'(so sánh|khác nhau|hơn kém|cái nào tốt|chênh lệch|đối chiếu)', re.I)
@@ -142,6 +170,45 @@ def parse(query: str, province_lookup=None) -> Dict[str, Any]:
     elif m := _CLOSED.search(query):
         filters["status"] = "closed"
         spans.append(m.span())
+
+    # Category: khớp cụm dài trước (phi tư vấn > tư vấn)
+    cat_exclude = []
+
+    # Check negation first
+    if m := _CAT_NEGATION.search(query):
+        cat_text = m.group(2).lower()
+        for phrase, code in _CATEGORIES:
+            if phrase in cat_text:
+                cat_exclude.append(code)
+                spans.append(m.span())
+                break
+
+    # Then check positive category (skip negated phrase)
+    for phrase, code in _CATEGORIES:
+        pat = r'\b' + re.escape(phrase) + r'\b'
+        for m in re.finditer(pat, query, re.I):
+            # Skip if inside negation span
+            if any(s <= m.start() < e for s, e in spans):
+                continue
+            filters["category"] = code
+            spans.append(m.span())
+            break
+        if "category" in filters:
+            break
+
+    # Fallback: keyword-based detection if no exact match
+    if "category" not in filters:
+        q_lower = query.lower()
+        for cat_code, patterns in _CATEGORY_KEYWORDS.items():
+            for pattern in patterns:
+                if re.search(pattern, q_lower, re.I):
+                    filters["category"] = cat_code
+                    break
+            if "category" in filters:
+                break
+
+    if cat_exclude:
+        filters["category_exclude"] = cat_exclude
 
     for pat, name in _SORTS:
         if m := pat.search(query):

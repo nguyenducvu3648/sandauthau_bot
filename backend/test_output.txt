@@ -1,0 +1,8 @@
+Status: 200
+
+Response keys: ['query', 'total', 'results', 'took_ms', 'intent', 'methods_used', 'filters_applied']
+
+Key values:
+  intent: None
+  methods_used: None
+  filters_applied: None

@@ -2,6 +2,7 @@
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 from typing import Dict, Any
+from dataclasses import asdict
 import time
 import json
 
@@ -339,6 +340,27 @@ def _describe_filters(filters: dict) -> list[str]:
     return out
 
 
+def _session_state_view(state: dict | None) -> dict:
+    """
+    State phiên ở dạng nhìn gọn cho test harness.
+
+    Chỉ lấy những gì test cần đối chiếu (mục 3.3b): filters, topic, offset,
+    tổng khớp, tiêu điểm, danh sách ID đã xếp hạng.
+    """
+    if not state:
+        return {}
+    return {
+        "filters": state.get("filters", {}),
+        "topic": state.get("topic", ""),
+        "offset": state.get("offset", 0),
+        "total_matched": state.get("total_matched", 0),
+        "focus_id": state.get("focus_id"),
+        "ranked_count": len(state.get("ranked_ids") or []),
+        "ranked_ids": list(state.get("ranked_ids") or [])[:50],
+        "output_mode": state.get("output_mode"),
+    }
+
+
 @router.post("/v4", response_model=SearchResponse)
 async def search_v4(request: AutoSearchRequest):
     """
@@ -385,7 +407,16 @@ async def search_v4(request: AutoSearchRequest):
         query=request.query,
         total=result.total,
         results=results,
-        took_ms=result.took_ms
+        took_ms=result.took_ms,
+        intent=result.intent_source,
+        methods_used=[result.method] if result.method else [],
+        filters_applied=result.filters_applied or {},
+        scope=result.scope,
+        no_new_search=result.no_new_search,
+        focus_rank=result.focus_rank,
+        fast_path=result.fast_path,
+        session_state=_session_state_view(result.session_state),
+        clarification=result.clarification
     )
 
 @router.post("/v4/answer")
@@ -475,6 +506,18 @@ async def search_v4_with_answer(request: AutoSearchRequest):
                 "fast_path": result.method == "code_lookup",
                 "focus_rank": session.get("focus_rank") if session else None,
             })
+
+        # State phiên sau lượt - test harness đọc để kiểm tra mục 3.3b
+        # (ghi đè/xóa điều kiện, giữ ngữ cảnh dài, không rò rỉ giữa các phiên).
+        metadata.update({
+            "scope": result.scope,
+            "no_new_search": result.no_new_search,
+            "focus_rank": result.focus_rank,
+            "fast_path": result.fast_path,
+            "llm_called": result._debug_intent.get("llm_called") if result._debug_intent else False,
+            "session_state": _session_state_view(result.session_state),
+            "timings": result.timings or {},
+        })
         yield f"data: {json.dumps(metadata, ensure_ascii=False)}\n\n"
 
         answer = []
@@ -511,5 +554,21 @@ async def clear_user_cache(session_id: str):
     CacheService.clear_user_context(session_id)
     SessionStore.clear(session_id)
     return {"status": "ok", "message": f"Cleared context for session {session_id}"}
+
+
+@router.get("/session/{session_id}")
+async def get_session_state(session_id: str):
+    """
+    Xem state hiện tại của một phiên (chỉ dùng cho test/debug).
+
+    Cho phép test harness đối chiếu `state_after` mà không phải suy đoán từ
+    câu trả lời. Theo spec Agent_Test_Request_V4_Sessions.md mục 3.3b, mỗi
+    lượt phải so sánh state sau lượt với kỳ vọng.
+    """
+    return {
+        "session_id": session_id,
+        "state": _session_state_view(SessionStore.get(session_id)),
+        "history": SessionStore.get_history(session_id),
+    }
 
 

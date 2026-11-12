@@ -1,0 +1,26 @@
+{
+  "query": "tư vấn xây lắp",
+  "total": 0,
+  "results": [],
+  "took_ms": 4.629850387573242,
+  "intent": "rule",
+  "methods_used": [
+    "none"
+  ],
+  "filters_applied": {},
+  "scope": "search",
+  "no_new_search": false,
+  "focus_rank": null,
+  "fast_path": "conflict",
+  "session_state": {
+    "filters": {},
+    "topic": "",
+    "offset": 0,
+    "total_matched": 0,
+    "focus_id": null,
+    "ranked_count": 0,
+    "ranked_ids": [],
+    "output_mode": null
+  },
+  "clarification": "Bạn muốn tìm gói thầu xây lắp và tư vấn? Vui lòng chọn rõ một loại."
+}

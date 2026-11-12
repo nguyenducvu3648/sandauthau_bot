@@ -43,6 +43,7 @@ class IntentAnalysis:
     parse_time_ms: float = 0
     source: str = "llm"  # llm | rule | rule_degraded (LLM chết, luật đỡ)
     unapplied: List[str] = field(default_factory=list)  # ý user KHÔNG áp dụng được
+    llm_called: bool = False  # lượt này có thực sự gọi LLM không (test: no_llm_analysis)
 
 
 @dataclass
@@ -56,13 +57,17 @@ class SearchResult:
     clarification: Optional[str]
     aggregation: Optional[Dict[str, Any]]
     session_id: str
-    method: Optional[str] = None  # Search method used (hybrid, filter_only, etc.)
+    method: Optional[str] = None  # by_code | filter_only | hybrid | aggregate | none
+    fast_path: Optional[str] = None  # bid_code | casual | pagination | reference | null
     timings: Optional[Dict[str, float]] = None  # Timing breakdown
     _debug_intent: Optional[Dict[str, Any]] = None  # Debug field
-    # Hạ cấp trung thực: user phải thấy điều kiện nào áp được, điều kiện nào không.
     degraded: bool = False
     unapplied: List[str] = field(default_factory=list)
-    intent_source: str = "llm"
+    intent_source: str = "llm"  # rule | llm | degraded
+    scope: str = "new"  # new | continuation (test mục 3.3b)
+    no_new_search: bool = False  # lượt này KHÔNG search lại (pagination/reference)
+    focus_rank: Optional[int] = None  # "gói thứ N" đang được hỏi (1-based)
+    session_state: Optional[Dict[str, Any]] = None  # state phiên sau lượt (test)
 
 
 # ============================================================================
@@ -269,6 +274,7 @@ class IntentAnalyzer:
 
             # Validate + cache
             validated = self._validate(data)
+            validated.llm_called = True
             validated.parse_time_ms = (time.time() - start) * 1000
             AnalysisCache.set(query, today, asdict(validated))
 
@@ -376,7 +382,7 @@ SCHEMA:
 "topic":"từ khoá lĩnh vực (bỏ tỉnh/giá/năm/trạng thái, chỉ giữ nội dung thầu)",
 "filters":{{"location":{{"include":["tên tỉnh đầy đủ"],"exclude":[]}},"year":int|null,
 "price_min":số VNĐ đơn vị nguyên|null,"price_max":số VNĐ đơn vị nguyên|null,
-"status":"open"|"closed"|null,"category":str|null}},
+"status":"open"|"closed"|null,"category":"HH"|"XL"|"TV"|"PTV"|null,"category_exclude":["HH"|"XL"|"TV"|"PTV"]}},
 "clear":[],"sort":"price_desc"|"price_asc"|"newest"|"deadline_asc"|null,
 "aggregate_by":str|null,"top_n":int|null,"compare_entities":[str]|null}}
 
@@ -385,15 +391,18 @@ QUY TẮC:
 2. output_mode: "aggregate" nếu hỏi số lượng/thống kê ("bao nhiêu","tổng","top N"). "compare" nếu so sánh 2+ thực thể. "list" là mặc định.
 3. topic: KHÔNG bao gồm tỉnh/giá/năm/trạng thái. VD: "xây dựng cầu Hà Nội 2024" -> topic:"xây dựng cầu"
 4. filters.location.include: ghi TÊN TỈNH ĐẦY ĐỦ có dấu. VD: "Hà Nội", "Thành phố Hồ Chí Minh", "Đà Nẵng"
-5. filters.location.exclude: CHỈ khi có từ phủ định rõ ràng ("không phải","ngoài","trừ"). VD: "ngoài Hà Nội" -> exclude:["Hà Nội"]
-6. price_min/price_max: đơn vị VNĐ nguyên. VD: "dưới 5 tỷ" -> price_max:5000000000. "từ 2-10 tỷ" -> price_min:2000000000, price_max:10000000000
-7. year: năm 4 chữ số. VD: "năm 2024" -> year:2024. "năm ngoái" (hôm nay {today}) -> tính năm trước
-8. sort: "price_desc" (giá cao->thấp), "price_asc" (giá thấp->cao), "newest" (mới nhất), "deadline_asc" (sắp đóng thầu). Mặc định null.
-9. status: "open" (đang mở thầu), "closed" (đã đóng). Không có thì null.
-10. Không suy diễn - chỉ bóc thông tin RÕ RÀNG trong câu hỏi. Không chắc -> để null.
+5. filters.location.exclude: CHỈ khi phủ định ĐỊA ĐIỂM ("không phải Hà Nội","ngoài Hà Nội"). VD: "ngoài Hà Nội" -> exclude:["Hà Nội"]
+6. filters.category: MÃ loại gói thầu. "HH"=hàng hóa, "XL"=xây lắp, "TV"=tư vấn, "PTV"=phi tư vấn. VD: "hàng hóa" -> category:"HH"
+7. filters.category_exclude: CHỈ khi phủ định LOẠI GÓI THẦU ("không phải xây lắp","ngoài hàng hóa"). VD: "không phải xây lắp" -> category_exclude:["XL"]
+8. price_min/price_max: đơn vị VNĐ nguyên. VD: "dưới 5 tỷ" -> price_max:5000000000. "từ 2-10 tỷ" -> price_min:2000000000, price_max:10000000000
+9. year: năm 4 chữ số. VD: "năm 2024" -> year:2024. "năm ngoái" (hôm nay {today}) -> tính năm trước
+10. sort: "price_desc" (giá cao->thấp), "price_asc" (giá thấp->cao), "newest" (mới nhất), "deadline_asc" (sắp đóng thầu). Mặc định null.
+11. status: "open" (đang mở thầu), "closed" (đã đóng). Không có thì null.
+12. Không suy diễn - chỉ bóc thông tin RÕ RÀNG trong câu hỏi. Không chắc -> để null.
 
 VÍ DỤ:
 "xây dựng trường học Hà Nội năm 2024 dưới 5 tỷ" -> {{"scope":"new","output_mode":"list","topic":"xây dựng trường học","filters":{{"location":{{"include":["Hà Nội"]}},"year":2024,"price_max":5000000000}},"sort":null}}
+"hàng hóa không phải xây lắp" -> {{"scope":"new","output_mode":"list","topic":"hàng hóa","filters":{{"category":"HH","category_exclude":["XL"]}},"sort":null}}
 "bao nhiêu gói thầu Đà Nẵng" -> {{"scope":"new","output_mode":"aggregate","topic":null,"filters":{{"location":{{"include":["Đà Nẵng"]}}}},"aggregate_by":"count"}}
 "gói đó đóng thầu khi nào" -> {{"scope":"continuation","output_mode":"chat","topic":null,"filters":{{}}}}
 
@@ -512,19 +521,26 @@ class SearchExecutor:
         size: int = 10
     ) -> Tuple[List[Dict], int]:
         """Search chỉ với filter, không có topic."""
+        fc = self._build_filter_clauses(filters)
+        bool_query = {}
+        if fc["must"]:
+            bool_query["filter"] = fc["must"]
+        if fc["must_not"]:
+            bool_query["must_not"] = fc["must_not"]
+
         query_body = {
-            "query": {"bool": {"filter": self._build_filter_clauses(filters)}},
+            "query": {"bool": bool_query} if bool_query else {"match_all": {}},
             "size": size,
             "track_total_hits": True
         }
 
         # Sort
         if sort == "newest":
-            query_body["sort"] = [{"publishedDate": "desc"}]
+            query_body["sort"] = [{"publicDate": {"order": "desc", "missing": "_last"}}]
         elif sort == "deadline_asc":
-            query_body["sort"] = [{"bidCloseDate": "asc"}]
+            query_body["sort"] = [{"bidCloseDate": {"order": "asc", "missing": "_last"}}, {"publicDate": {"order": "desc"}}]
         elif sort == "price_desc":
-            query_body["sort"] = [{"bidPrice": "desc"}]
+            query_body["sort"] = [{"bidPrice": {"order": "desc", "missing": "_last"}}, {"publicDate": {"order": "desc"}}]
 
         result = self.es.search(index=settings.ELASTICSEARCH_INDEX, body=query_body)
 
@@ -534,10 +550,10 @@ class SearchExecutor:
         return bids, total
 
     SORT_FIELDS = {
-        "price_desc": [{"bidPrice": "desc"}],
-        "price_asc": [{"bidPrice": "asc"}],
-        "newest": [{"bidOpenDate": "desc"}],
-        "deadline_asc": [{"bidCloseDate": "asc"}],
+        "price_desc": [{"bidPrice": {"order": "desc", "missing": "_last"}}, {"publicDate": {"order": "desc"}}],
+        "price_asc": [{"bidPrice": {"order": "asc", "missing": "_last"}}, {"publicDate": {"order": "desc"}}],
+        "newest": [{"publicDate": {"order": "desc", "missing": "_last"}}],
+        "deadline_asc": [{"bidCloseDate": {"order": "asc", "missing": "_last"}}, {"publicDate": {"order": "desc"}}],
     }
 
     def search_sorted(
@@ -562,8 +578,17 @@ class SearchExecutor:
                 }
             })
 
+        fc = self._build_filter_clauses(filters)
+        bool_query = {}
+        if must:
+            bool_query["must"] = must
+        if fc["must"]:
+            bool_query["filter"] = fc["must"]
+        if fc["must_not"]:
+            bool_query["must_not"] = fc["must_not"]
+
         body = {
-            "query": {"bool": {"must": must, "filter": self._build_filter_clauses(filters)}},
+            "query": {"bool": bool_query} if bool_query else {"match_all": {}},
             "size": size,
             "track_total_hits": True,
         }
@@ -589,26 +614,36 @@ class SearchExecutor:
         import asyncio
         from concurrent.futures import ThreadPoolExecutor
 
-        filter_clauses = self._build_filter_clauses(filters)
+        fc = self._build_filter_clauses(filters)
 
         # BM25 query
-        bm25_query = {
-            "query": {
-                "bool": {
-                    "must": {
-                        "multi_match": {
-                            "query": topic,
-                            "fields": ["search_text^3", "bidName^2", "procuringEntityName"],
-                            "fuzziness": "AUTO",
-                            "prefix_length": 2
-                        }
-                    },
-                    "filter": filter_clauses
+        bm25_bool = {
+            "must": {
+                "multi_match": {
+                    "query": topic,
+                    "fields": ["search_text^3", "bidName^2", "procuringEntityName"],
+                    "fuzziness": "AUTO",
+                    "prefix_length": 2
                 }
-            },
+            }
+        }
+        # Wrap all filters in single bool
+        if fc["must"] or fc["must_not"]:
+            filter_bool = {}
+            if fc["must"]:
+                filter_bool["must"] = fc["must"]
+            if fc["must_not"]:
+                filter_bool["must_not"] = fc["must_not"]
+            bm25_bool["filter"] = {"bool": filter_bool}
+
+        bm25_query = {
+            "query": {"bool": bm25_bool},
             "size": k,
             "track_total_hits": True
         }
+
+        # Debug logging
+        import json
 
         # Vector query
         def run_bm25():
@@ -624,8 +659,13 @@ class SearchExecutor:
                     "k": k,
                     "num_candidates": max(k * 10, 100)
                 }
-                if filter_clauses:
-                    knn_clause["filter"] = {"bool": {"must": filter_clauses}}
+                if fc["must"] or fc["must_not"]:
+                    knn_filter_bool = {}
+                    if fc["must"]:
+                        knn_filter_bool["must"] = fc["must"]
+                    if fc["must_not"]:
+                        knn_filter_bool["must_not"] = fc["must_not"]
+                    knn_clause["filter"] = {"bool": knn_filter_bool}
 
                 return self.es.search(
                     index=settings.ELASTICSEARCH_INDEX,
@@ -678,20 +718,21 @@ class SearchExecutor:
 
         return sorted_ids, scores
 
-    def _build_filter_clauses(self, filters: Dict[str, Any]) -> List[Dict]:
-        """Build ES filter clauses."""
-        clauses = []
+    def _build_filter_clauses(self, filters: Dict[str, Any]) -> Dict[str, List[Dict]]:
+        """Build ES filter clauses, returns {must: [...], must_not: [...]}."""
+        must = []
+        must_not = []
 
         # Location (locations array, not nested)
         if "location" in filters and "include" in filters["location"]:
             codes = filters["location"]["include"]
             if codes:
-                clauses.append({"terms": {"locations.provCode": codes}})
+                must.append({"terms": {"locations.provCode": codes}})
 
         # Year (use bidCloseDate instead of publishedDate which is always None)
         if "year" in filters and filters["year"]:
             year = filters["year"]
-            clauses.append({
+            must.append({
                 "range": {
                     "bidCloseDate": {
                         "gte": f"{year}-01-01",
@@ -702,19 +743,27 @@ class SearchExecutor:
 
         # Price. Index chỉ có bidPrice, không có bidValue -> range trên bidValue khớp 0 doc.
         if "price_min" in filters and filters["price_min"]:
-            clauses.append({"range": {"bidPrice": {"gte": filters["price_min"]}}})
+            must.append({"range": {"bidPrice": {"gte": filters["price_min"]}}})
 
         if "price_max" in filters and filters["price_max"]:
-            clauses.append({"range": {"bidPrice": {"lte": filters["price_max"]}}})
+            must.append({"range": {"bidPrice": {"lte": filters["price_max"]}}})
 
         # Status: open = chưa tới hạn đóng, closed = đã qua hạn
         status = filters.get("status")
         if status in ("open", "closed"):
             today = datetime.now().strftime("%Y-%m-%d")
             op = "gte" if status == "open" else "lt"
-            clauses.append({"range": {"bidCloseDate": {op: today}}})
+            must.append({"range": {"bidCloseDate": {op: today}}})
 
-        return clauses
+        # Category: investField
+        if "category" in filters and filters["category"]:
+            must.append({"term": {"investField.keyword": filters["category"]}})
+
+        if "category_exclude" in filters:
+            for cat in filters["category_exclude"]:
+                must_not.append({"term": {"investField.keyword": cat}})
+
+        return {"must": must, "must_not": must_not}
 
 
 # ============================================================================
@@ -787,8 +836,14 @@ class SearchServiceV4:
                 clarification=None,
                 aggregation=None,
                 session_id=session_id,
-                method="fastpath",
-                timings=timings
+                method="by_code",
+                fast_path="bid_code",
+                timings=timings,
+                intent_source="rule",
+                scope="new",
+                no_new_search=True,
+                focus_rank=1 if bids else None,
+                session_state=dict(session) if session is not None else None
             )
 
         if FastPath.is_casual(query):
@@ -803,8 +858,13 @@ class SearchServiceV4:
                 clarification=None,
                 aggregation=None,
                 session_id=session_id,
-                method="casual",
-                timings=timings
+                method="none",
+                fast_path="casual",
+                timings=timings,
+                intent_source="rule",
+                scope="new",
+                no_new_search=True,
+                session_state=dict(session) if session is not None else None
             )
         timings["fastpath"] = (time.time() - t1) * 1000
 
@@ -830,8 +890,13 @@ class SearchServiceV4:
                 clarification=None,
                 aggregation=None,
                 session_id=session_id,
-                method="pagination",
-                timings=timings
+                method="none",
+                fast_path="pagination",
+                timings=timings,
+                intent_source="rule",
+                scope="continuation",
+                no_new_search=True,
+                session_state=dict(session) if session is not None else None
             )
         timings["pagination"] = (time.time() - t2) * 1000
 
@@ -842,6 +907,13 @@ class SearchServiceV4:
         if ref is not None:
             timings["reference"] = (time.time() - t2) * 1000
             logger.info(f"[V4] Reference: {len(ref)} doc, {timings['reference']:.0f}ms")
+            # "gói thứ N" -> N là thứ tự trong danh sách đã hiển thị (1-based).
+            ref_idx = rule_intent.detect_reference(query)
+            ref_rank = None
+            if ref_idx is not None and ref_idx > 0:
+                ref_rank = ref_idx
+            elif ref_idx == 0 and len(ref) == 1:
+                ref_rank = 1
             return SearchResult(
                 bids=ref,
                 total=len(ref),
@@ -851,9 +923,36 @@ class SearchServiceV4:
                 clarification=None,
                 aggregation=None,
                 session_id=session_id,
-                method="reference",
+                method="none",
+                fast_path="reference",
                 timings=timings,
                 intent_source="rule",
+                scope="continuation",
+                no_new_search=True,
+                focus_rank=ref_rank,
+                session_state=dict(session) if session is not None else None
+            )
+
+        # STEP 2c: Conflict detection - check TRƯỚC khi intent analysis chọn 1 category
+        conflict_clarification = self._detect_category_conflict(query)
+        if conflict_clarification:
+            return SearchResult(
+                bids=[],
+                total=0,
+                took_ms=(time.time() - start) * 1000,
+                filters_applied={},
+                relaxed_filters=[],
+                clarification=conflict_clarification,
+                aggregation=None,
+                session_id=session_id,
+                method="none",
+                fast_path="conflict",
+                timings=timings,
+                intent_source="rule",
+                scope="search",
+                no_new_search=False,
+                focus_rank=None,
+                session_state=dict(session) if session is not None else None
             )
 
         # STEP 3: Phân tích intent. Luật đi trước (khỏi gọi LLM khi đủ), LLM chỉ
@@ -998,8 +1097,15 @@ class SearchServiceV4:
         if analysis.output_mode == "aggregate" and total > 0:
             # Aggregations: location, year, price range
             try:
+                fc = self.executor._build_filter_clauses(merged_filters)
+                agg_bool = {}
+                if fc["must"]:
+                    agg_bool["filter"] = fc["must"]
+                if fc["must_not"]:
+                    agg_bool["must_not"] = fc["must_not"]
+
                 agg_query = {
-                    "query": {"bool": {"filter": self.executor._build_filter_clauses(merged_filters)}},
+                    "query": {"bool": agg_bool} if agg_bool else {"match_all": {}},
                     "size": 0,
                     "aggs": {
                         "by_location": {
@@ -1096,18 +1202,55 @@ class SearchServiceV4:
             aggregation=aggregation,
             session_id=session_id,
             method=method,
+            fast_path=None,
             timings=timings,
             degraded=bool(analysis.unapplied),
             unapplied=list(analysis.unapplied),
             intent_source=analysis.source,
+            scope=analysis.scope,
+            no_new_search=False,
+            focus_rank=None,
+            session_state=dict(session) if session is not None else None,
             _debug_intent={
                 "scope": analysis.scope,
                 "output_mode": analysis.output_mode,
                 "topic": topic,
                 "filters": analysis.filters,
-                "method": method
+                "method": method,
+                "llm_called": analysis.llm_called,
+                "sort": analysis.sort,
+                "clear": analysis.clear
             }
         )
+
+    def _detect_category_conflict(self, query: str) -> Optional[str]:
+        """
+        Phát hiện conflict: query chứa nhiều category keywords khác nhau.
+
+        Returns:
+            Clarification message nếu có conflict, None nếu không.
+        """
+        q = query.lower()
+
+        # Category keywords từ rule_intent
+        categories = {
+            "HH": ["hàng hóa", "mua sắm", "thiết bị", "máy móc", "vật tư"],
+            "XL": ["xây lắp", "xây dựng", "thi công"],
+            "TV": ["tư vấn", "thiết kế", "giám sát"]
+        }
+
+        matched = []
+        for cat, keywords in categories.items():
+            if any(kw in q for kw in keywords):
+                matched.append(cat)
+
+        # Có 2+ categories → conflict
+        if len(matched) >= 2:
+            cat_names = {"HH": "hàng hóa", "XL": "xây lắp", "TV": "tư vấn"}
+            names = " và ".join(cat_names[c] for c in matched)
+            return f"Bạn muốn tìm gói thầu {names}? Vui lòng chọn rõ một loại."
+
+        return None
 
     def _resolve_reference(self, query: str, session: Optional[Dict]) -> Optional[List[Dict]]:
         """

@@ -1,0 +1,268 @@
+{
+  "query": "nâng cao chất lượng khám chữa bệnh",
+  "total": 326403,
+  "results": [
+    {
+      "score": 0.0,
+      "mongo_id": "67739b42eb9931a21b5b4597",
+      "bid_no": "",
+      "bid_name": "Gói 3 - Cung cấp thiết bị điều trị tích cực chuyên sâu",
+      "procuring_entity": "BỆNH VIỆN NHI TRUNG ƯƠNG  ",
+      "bid_price": 8200000000.0,
+      "bid_price_unit": "VND",
+      "bid_open_date": "2025-01-10T02:00:00",
+      "bid_close_date": "2025-01-10T02:00:00",
+      "locations": [
+        {
+          "provCode": "101",
+          "provName": "Thành phố Hà Nội",
+          "districtCode": "10109",
+          "districtName": "Quận Đống Đa",
+          "wardCode": null,
+          "wardName": null,
+          "_id": "67739b42eb9931a21b5b4598"
+        }
+      ]
+    },
+    {
+      "score": 0.0,
+      "mongo_id": "67739b44eb9931a21b5b45a9",
+      "bid_no": "",
+      "bid_name": "Gói 2 - Cung cấp thiết bị điều trị tích cực",
+      "procuring_entity": "BỆNH VIỆN NHI TRUNG ƯƠNG  ",
+      "bid_price": 24676800000.0,
+      "bid_price_unit": "VND",
+      "bid_open_date": "2025-01-21T02:00:00",
+      "bid_close_date": "2025-01-21T02:00:00",
+      "locations": [
+        {
+          "provCode": "101",
+          "provName": "Thành phố Hà Nội",
+          "districtCode": "10109",
+          "districtName": "Quận Đống Đa",
+          "wardCode": null,
+          "wardName": null,
+          "_id": "67739b44eb9931a21b5b45aa"
+        }
+      ]
+    },
+    {
+      "score": 0.0,
+      "mongo_id": "65419fe4827afe10d7913513",
+      "bid_no": "BP2200169069",
+      "bid_name": "Gói thầu TB-01: Mua sắm các trang thiết bị đo lường-thử nghiệm thuộc lĩnh vực đo lường vô tuyến điện cho Trung tâm Sửa chữa Phương tiện đo và các cơ sở đo lường-chất lượng cấp chiến lược và chiến dịch",
+      "procuring_entity": "Cục Tiêu chuẩn Đo lường Chất lượng/ Bộ Tổng Tham Mưu",
+      "bid_price": 68178484000.0,
+      "bid_price_unit": "VND",
+      "bid_open_date": "2023-11-20T03:00:00",
+      "bid_close_date": "2023-11-20T03:00:00",
+      "locations": []
+    },
+    {
+      "score": 0.0,
+      "mongo_id": "63721fb7b12879aeaceb90de",
+      "bid_no": "BP2200202200",
+      "bid_name": "Gói 3 - Cung cấp vật tư y tế kỹ thuật cao và can thiệp",
+      "procuring_entity": "BÊNH VIỆN NHI TRUNG ƯƠNG",
+      "bid_price": 5517000000.0,
+      "bid_price_unit": "VND",
+      "bid_open_date": "2022-11-25T02:00:00",
+      "bid_close_date": "2022-11-25T02:00:00",
+      "locations": []
+    },
+    {
+      "score": 0.0,
+      "mongo_id": "644250c390baecefd88b9119",
+      "bid_no": "BP2300066143",
+      "bid_name": "Dịch vụ khám chữa bệnh",
+      "procuring_entity": "Trường Đại học Kỹ thuật Y-Dược Đà Nẵng",
+      "bid_price": 944751000.0,
+      "bid_price_unit": "VND",
+      "bid_open_date": "2023-05-08T02:00:00",
+      "bid_close_date": "2023-05-08T02:00:00",
+      "locations": [
+        {
+          "provCode": "501",
+          "provName": "Thành phố Đà Nẵng",
+          "districtCode": "50101",
+          "districtName": null,
+          "wardCode": null,
+          "wardName": null,
+          "_id": "645f5129ef9b6504a699ad85"
+        }
+      ]
+    },
+    {
+      "score": 0.0,
+      "mongo_id": "65419fe8827afe10d791357c",
+      "bid_no": "BP2200169070",
+      "bid_name": "Gói thầu TB-02: Mua sắm các trang thiết bị đo lường-thử nghiệm thuộc lĩnh vực đo lường điện cho Trung tâm Sửa chữa Phương tiện đo và các cơ sở đo lường-chất lượng cấp chiến lược và chiến dịch",
+      "procuring_entity": "Cục Tiêu chuẩn Đo lường Chất lượng/ Bộ Tổng Tham Mưu",
+      "bid_price": 36935800000.0,
+      "bid_price_unit": "VND",
+      "bid_open_date": "2023-11-20T03:00:00",
+      "bid_close_date": "2023-11-20T03:00:00",
+      "locations": []
+    },
+    {
+      "score": 0.0,
+      "mongo_id": "63b7dc1dc915690cc37241c2",
+      "bid_no": "BP2200305714",
+      "bid_name": "Cung cấp dịch vụ khám chữa bệnh",
+      "procuring_entity": "Trường Đại học Kỹ thuật Y-Dược Đà Nẵng",
+      "bid_price": 944751000.0,
+      "bid_price_unit": "VND",
+      "bid_open_date": "2023-01-18T02:00:00",
+      "bid_close_date": "2023-01-18T02:00:00",
+      "locations": [
+        {
+          "provCode": "501",
+          "provName": "Thành phố Đà Nẵng",
+          "districtCode": "50101",
+          "districtName": null,
+          "wardCode": "5010101",
+          "wardName": "Phường Hải Châu I",
+          "_id": "63b7dc2ac915690cc3724248"
+        }
+      ]
+    },
+    {
+      "score": 0.0,
+      "mongo_id": "6581043d29827ab8d5072875",
+      "bid_no": "",
+      "bid_name": "Mua Vật tư y tế phục vụ công tác xét nghiệm",
+      "procuring_entity": "Bệnh viện đa khoa tỉnh Bình Phước",
+      "bid_price": 177497000.0,
+      "bid_price_unit": "VND",
+      "bid_open_date": "2023-12-26T08:00:00",
+      "bid_close_date": "2023-12-26T08:00:00",
+      "locations": [
+        {
+          "provCode": "707",
+          "provName": "Tỉnh Bình Phước",
+          "districtCode": "70711",
+          "districtName": "Thành phố Đồng Xoài",
+          "wardCode": null,
+          "wardName": null,
+          "_id": "6581043d29827ab8d5072876"
+        }
+      ]
+    },
+    {
+      "score": 0.0,
+      "mongo_id": "6544ac27a4fc5fbdcf2197c4",
+      "bid_no": "BP2300604185",
+      "bid_name": "Gói sinh phẩm chẩn đoán sàng lọc bệnh nhiễm trùng -Phát hiện chất cấm",
+      "procuring_entity": "Trung tâm Y tế huyện Châu Thành",
+      "bid_price": 310044000.0,
+      "bid_price_unit": "VND",
+      "bid_open_date": "2023-11-17T02:30:00",
+      "bid_close_date": "2023-11-17T02:30:00",
+      "locations": [
+        {
+          "provCode": "801",
+          "provName": "Tỉnh Long An",
+          "districtCode": "80121",
+          "districtName": null,
+          "wardCode": null,
+          "wardName": null,
+          "_id": "6544ac42a4fc5fbdcf21990a"
+        }
+      ]
+    },
+    {
+      "score": 0.0,
+      "mongo_id": "6577a0f76957722f47a65e77",
+      "bid_no": "",
+      "bid_name": "Mua bổ sung Vật tư y tế phục vụ công tác khám và điều trị",
+      "procuring_entity": "Bệnh viện đa khoa tỉnh Bình Phước",
+      "bid_price": 876371500.0,
+      "bid_price_unit": "VND",
+      "bid_open_date": "2023-12-21T08:05:00",
+      "bid_close_date": "2023-12-21T08:05:00",
+      "locations": [
+        {
+          "provCode": "707",
+          "provName": "Tỉnh Bình Phước",
+          "districtCode": "70711",
+          "districtName": "Thành phố Đồng Xoài",
+          "wardCode": null,
+          "wardName": null,
+          "_id": "6577a0f76957722f47a65e78"
+        }
+      ]
+    }
+  ],
+  "took_ms": 199.0,
+  "intent": "rule",
+  "methods_used": [
+    "hybrid"
+  ],
+  "filters_applied": {},
+  "scope": "new",
+  "no_new_search": false,
+  "focus_rank": null,
+  "fast_path": null,
+  "session_state": {
+    "filters": {},
+    "topic": "nâng cao chất lượng khám chữa bệnh",
+    "offset": 10,
+    "total_matched": 326403,
+    "focus_id": null,
+    "ranked_count": 50,
+    "ranked_ids": [
+      "67739b42eb9931a21b5b4597",
+      "67739b44eb9931a21b5b45a9",
+      "65419fe4827afe10d7913513",
+      "63721fb7b12879aeaceb90de",
+      "644250c390baecefd88b9119",
+      "65419fe8827afe10d791357c",
+      "63b7dc1dc915690cc37241c2",
+      "6581043d29827ab8d5072875",
+      "6544ac27a4fc5fbdcf2197c4",
+      "6577a0f76957722f47a65e77",
+      "673ed5d84f124bad7c64fb75",
+      "636b81309a011bcce5fa9341",
+      "6674e5be91bce7d22bb1c3e4",
+      "66714caaea0cb6a327d54150",
+      "63903d94772b9cb4fd0a8071",
+      "658a8c7e29827ab8d5093459",
+      "6389ccc8a19de966aaf3287e",
+      "65e1eb0829827ab8d5127785",
+      "63a125520e7cf1247629b33a",
+      "63edf446ac3985878a08ca27",
+      "66979d3e37b35a7536321757",
+      "6385b504972329f0a261bc43",
+      "63c7b1ace59837f7c4d2adda",
+      "680c8df75a93098520ac06f8",
+      "63abcd5f75e426e9747fe409",
+      "654a3bb34de60a1ab1801aef",
+      "6467293956cf949ee6facd78",
+      "66fa76bffa4140d87747048d",
+      "65115a6b6f4748606ad2dcf8",
+      "6466f483b57619f287f3b9da",
+      "6727035de67859f57626fc1d",
+      "66fd6e0fa2982fe6cfc4bf44",
+      "642d4a4911fa49f706571a37",
+      "636c5eaa471e4ea2cda65574",
+      "635a3a89bec5244e4baaccc2",
+      "635a4f9e9875b25494b583ce",
+      "634690284f1fed7a14d6f452",
+      "6389bebd77ee3ee5a30daa20",
+      "6344319c2044d2e356d57bdc",
+      "659171cf29827ab8d50aa20f",
+      "6344319d2044d2e356d57fec",
+      "6438b7464ce7142821b0347c",
+      "65426edd4743386bfd711af8",
+      "65162fcb0c226debd93a602b",
+      "649e53819841e08a6d236d16",
+      "63573c1e8c7813712a749ed9",
+      "653256e035b3d2fb81240c3c",
+      "6364db9e2ad52f526246e11e",
+      "6696218c75e856d38a6a9680",
+      "6561c72398cfdbd012d7f07e"
+    ],
+    "output_mode": "list"
+  },
+  "clarification": null
+}

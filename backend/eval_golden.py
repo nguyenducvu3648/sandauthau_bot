@@ -3,6 +3,8 @@ Chấm bóc filter trên golden set config/eval_100.json (100 câu).
 Chỉ chấm các filter chấm được tự động: location, year, min/max_price.
 Không cần server - gọi thẳng IntentAnalyzer.
 """
+import sys
+sys.stdout.reconfigure(encoding="utf-8")
 import asyncio
 import json
 import sys

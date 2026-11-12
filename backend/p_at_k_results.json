@@ -1,0 +1,242 @@
+[
+  {
+    "query": "cải thiện lưu thông giữa các khu đô thị",
+    "config": {
+      "session_id": "bm25_only"
+    },
+    "total": 433733,
+    "method": [
+      "hybrid"
+    ],
+    "p_at_10": 0.6,
+    "top_3": [
+      "Xây lắp",
+      "Cải tạo, nâng cấp hè đường Hàng Sắt và hè đường Bến Ngự, thành phố Nam Định",
+      "Gói thầu: Mua sắm vật tư thiết bị các loại đợt 4 năm 2023”\nThuộc các công trình:"
+    ]
+  },
+  {
+    "query": "cải thiện lưu thông giữa các khu đô thị",
+    "config": {
+      "session_id": "vector_only"
+    },
+    "total": 433733,
+    "method": [
+      "hybrid"
+    ],
+    "p_at_10": 0.6,
+    "top_3": [
+      "Xây lắp",
+      "Cải tạo, nâng cấp hè đường Hàng Sắt và hè đường Bến Ngự, thành phố Nam Định",
+      "Gói thầu: Mua sắm vật tư thiết bị các loại đợt 4 năm 2023”\nThuộc các công trình:"
+    ]
+  },
+  {
+    "query": "cải thiện lưu thông giữa các khu đô thị",
+    "config": {
+      "session_id": "hybrid"
+    },
+    "total": 433733,
+    "method": [
+      "hybrid"
+    ],
+    "p_at_10": 0.6,
+    "top_3": [
+      "Xây lắp",
+      "Cải tạo, nâng cấp hè đường Hàng Sắt và hè đường Bến Ngự, thành phố Nam Định",
+      "Gói thầu: Mua sắm vật tư thiết bị các loại đợt 4 năm 2023”\nThuộc các công trình:"
+    ]
+  },
+  {
+    "query": "nâng cao chất lượng khám chữa bệnh",
+    "config": {
+      "session_id": "bm25_only"
+    },
+    "total": 326403,
+    "method": [
+      "hybrid"
+    ],
+    "p_at_10": 0.7,
+    "top_3": [
+      "Gói 3 - Cung cấp thiết bị điều trị tích cực chuyên sâu",
+      "Gói 2 - Cung cấp thiết bị điều trị tích cực",
+      "Gói thầu TB-01: Mua sắm các trang thiết bị đo lường-thử nghiệm thuộc lĩnh vực đo"
+    ]
+  },
+  {
+    "query": "nâng cao chất lượng khám chữa bệnh",
+    "config": {
+      "session_id": "vector_only"
+    },
+    "total": 326403,
+    "method": [
+      "hybrid"
+    ],
+    "p_at_10": 0.7,
+    "top_3": [
+      "Gói 3 - Cung cấp thiết bị điều trị tích cực chuyên sâu",
+      "Gói 2 - Cung cấp thiết bị điều trị tích cực",
+      "Gói thầu TB-01: Mua sắm các trang thiết bị đo lường-thử nghiệm thuộc lĩnh vực đo"
+    ]
+  },
+  {
+    "query": "nâng cao chất lượng khám chữa bệnh",
+    "config": {
+      "session_id": "hybrid"
+    },
+    "total": 326403,
+    "method": [
+      "hybrid"
+    ],
+    "p_at_10": 0.7,
+    "top_3": [
+      "Gói 3 - Cung cấp thiết bị điều trị tích cực chuyên sâu",
+      "Gói 2 - Cung cấp thiết bị điều trị tích cực",
+      "Gói thầu TB-01: Mua sắm các trang thiết bị đo lường-thử nghiệm thuộc lĩnh vực đo"
+    ]
+  },
+  {
+    "query": "tăng cường năng lực đội ngũ giáo viên",
+    "config": {
+      "session_id": "bm25_only"
+    },
+    "total": 364007,
+    "method": [
+      "hybrid"
+    ],
+    "p_at_10": 0.9,
+    "top_3": [
+      "Số hóa chương trình và tài liệu bồi dưỡng năng lực tiếng Anh (bậc 1-5) cho đội n",
+      "Tổ chức đào tạo nâng trình độ chuẩn của giáo viên tiểu học, giáo viên trung học ",
+      "Gói thầu: Tổ chức lớp bồi dưỡng nâng cao năng lực Tiếng Anh cho đội ngũ cán bộ, "
+    ]
+  },
+  {
+    "query": "tăng cường năng lực đội ngũ giáo viên",
+    "config": {
+      "session_id": "vector_only"
+    },
+    "total": 364007,
+    "method": [
+      "hybrid"
+    ],
+    "p_at_10": 0.9,
+    "top_3": [
+      "Số hóa chương trình và tài liệu bồi dưỡng năng lực tiếng Anh (bậc 1-5) cho đội n",
+      "Tổ chức đào tạo nâng trình độ chuẩn của giáo viên tiểu học, giáo viên trung học ",
+      "Gói thầu: Tổ chức lớp bồi dưỡng nâng cao năng lực Tiếng Anh cho đội ngũ cán bộ, "
+    ]
+  },
+  {
+    "query": "tăng cường năng lực đội ngũ giáo viên",
+    "config": {
+      "session_id": "hybrid"
+    },
+    "total": 364007,
+    "method": [
+      "hybrid"
+    ],
+    "p_at_10": 0.9,
+    "top_3": [
+      "Số hóa chương trình và tài liệu bồi dưỡng năng lực tiếng Anh (bậc 1-5) cho đội n",
+      "Tổ chức đào tạo nâng trình độ chuẩn của giáo viên tiểu học, giáo viên trung học ",
+      "Gói thầu: Tổ chức lớp bồi dưỡng nâng cao năng lực Tiếng Anh cho đội ngũ cán bộ, "
+    ]
+  },
+  {
+    "query": "đảm bảo nguồn nước sạch cho dân cư",
+    "config": {
+      "session_id": "bm25_only"
+    },
+    "total": 399214,
+    "method": [
+      "hybrid"
+    ],
+    "p_at_10": 0.6,
+    "top_3": [
+      "Xây lắp",
+      "Mua sắm học cụ, vật chất, văn phòng phẩm bảo đảm huấn luyện chuyên ngành Quân sự",
+      "Xây lắp"
+    ]
+  },
+  {
+    "query": "đảm bảo nguồn nước sạch cho dân cư",
+    "config": {
+      "session_id": "vector_only"
+    },
+    "total": 399214,
+    "method": [
+      "hybrid"
+    ],
+    "p_at_10": 0.6,
+    "top_3": [
+      "Xây lắp",
+      "Mua sắm học cụ, vật chất, văn phòng phẩm bảo đảm huấn luyện chuyên ngành Quân sự",
+      "Xây lắp"
+    ]
+  },
+  {
+    "query": "đảm bảo nguồn nước sạch cho dân cư",
+    "config": {
+      "session_id": "hybrid"
+    },
+    "total": 399214,
+    "method": [
+      "hybrid"
+    ],
+    "p_at_10": 0.6,
+    "top_3": [
+      "Xây lắp",
+      "Mua sắm học cụ, vật chất, văn phòng phẩm bảo đảm huấn luyện chuyên ngành Quân sự",
+      "Xây lắp"
+    ]
+  },
+  {
+    "query": "hiện đại hóa hạ tầng công nghệ thông tin",
+    "config": {
+      "session_id": "bm25_only"
+    },
+    "total": 443374,
+    "method": [
+      "hybrid"
+    ],
+    "p_at_10": 1.0,
+    "top_3": [
+      "Gói số 1: Thiết bị công nghệ thông tin",
+      "Hạng mục hạ tầng kỹ thuật công nghệ thông tin",
+      "Gói thầu số 01: Cung cấp trang thiết bị công nghệ thông tin; xây dựng Website và"
+    ]
+  },
+  {
+    "query": "hiện đại hóa hạ tầng công nghệ thông tin",
+    "config": {
+      "session_id": "vector_only"
+    },
+    "total": 443374,
+    "method": [
+      "hybrid"
+    ],
+    "p_at_10": 1.0,
+    "top_3": [
+      "Gói số 1: Thiết bị công nghệ thông tin",
+      "Hạng mục hạ tầng kỹ thuật công nghệ thông tin",
+      "Gói thầu số 01: Cung cấp trang thiết bị công nghệ thông tin; xây dựng Website và"
+    ]
+  },
+  {
+    "query": "hiện đại hóa hạ tầng công nghệ thông tin",
+    "config": {
+      "session_id": "hybrid"
+    },
+    "total": 443374,
+    "method": [
+      "hybrid"
+    ],
+    "p_at_10": 1.0,
+    "top_3": [
+      "Gói số 1: Thiết bị công nghệ thông tin",
+      "Hạng mục hạ tầng kỹ thuật công nghệ thông tin",
+      "Gói thầu số 01: Cung cấp trang thiết bị công nghệ thông tin; xây dựng Website và"
+    ]
+  }
+]

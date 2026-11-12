@@ -1,0 +1,1121 @@
+{
+  "overall": {
+    "passed": 35,
+    "total": 60,
+    "pass_rate": 58.333333333333336
+  },
+  "by_category": {
+    "conflict": {
+      "passed": 3,
+      "total": 5,
+      "rate": 60.0
+    },
+    "long_query": {
+      "passed": 2,
+      "total": 5,
+      "rate": 40.0
+    },
+    "mixed_lang": {
+      "passed": 4,
+      "total": 5,
+      "rate": 80.0
+    },
+    "multi_filter": {
+      "passed": 2,
+      "total": 5,
+      "rate": 40.0
+    },
+    "multi_intent": {
+      "passed": 1,
+      "total": 5,
+      "rate": 20.0
+    },
+    "negation": {
+      "passed": 5,
+      "total": 5,
+      "rate": 100.0
+    },
+    "rare_term": {
+      "passed": 2,
+      "total": 5,
+      "rate": 40.0
+    },
+    "semantic": {
+      "passed": 0,
+      "total": 5,
+      "rate": 0.0
+    },
+    "short_query": {
+      "passed": 3,
+      "total": 5,
+      "rate": 60.0
+    },
+    "similar_diff": {
+      "passed": 5,
+      "total": 5,
+      "rate": 100.0
+    },
+    "too_broad": {
+      "passed": 5,
+      "total": 5,
+      "rate": 100.0
+    },
+    "typo": {
+      "passed": 3,
+      "total": 5,
+      "rate": 60.0
+    }
+  },
+  "details": [
+    {
+      "query_id": "h08_conflict_01",
+      "category": "conflict",
+      "query": "sân bay ở Cà Mau dưới 1 triệu",
+      "passed": false,
+      "total": 3781,
+      "checks": {
+        "clarification": false
+      },
+      "intent_filters": {
+        "price_max": 1000000,
+        "location": {
+          "include": [
+            "823"
+          ],
+          "exclude": []
+        }
+      },
+      "intent_source": "rule",
+      "top_result": "Gói thầu số 08: Khảo sát, đo đạc lập bản đồ địa hình"
+    },
+    {
+      "query_id": "h08_conflict_02",
+      "category": "conflict",
+      "query": "gói thầu xây dựng cầu năm 2020 đang mở thầu",
+      "passed": false,
+      "total": 6,
+      "checks": {
+        "clarification": false
+      },
+      "intent_filters": {
+        "year": 2020,
+        "status": "open",
+        "category": "XL"
+      },
+      "intent_source": "rule",
+      "top_result": "Gói thầu số 05: Thi công xây dựng công trình"
+    },
+    {
+      "query_id": "h08_conflict_03",
+      "category": "conflict",
+      "query": "mua sắm máy bay chiến đấu cho bệnh viện",
+      "passed": true,
+      "total": 175150,
+      "checks": {
+        "clarification": true
+      },
+      "intent_filters": {
+        "category": "HH"
+      },
+      "intent_source": "rule",
+      "top_result": "Mua sắm vật tư lắp đặt điều hòa không khí"
+    },
+    {
+      "query_id": "h08_conflict_04",
+      "category": "conflict",
+      "query": "tư vấn xây lắp",
+      "passed": true,
+      "total": 0,
+      "checks": {
+        "clarification": true
+      },
+      "intent_filters": {
+        "category": "TV"
+      },
+      "intent_source": "rule",
+      "top_result": null
+    },
+    {
+      "query_id": "h08_conflict_05",
+      "category": "conflict",
+      "query": "gói thầu hàng hóa không phải hàng hóa",
+      "passed": true,
+      "total": 0,
+      "checks": {
+        "clarification": true
+      },
+      "intent_filters": {
+        "category": "HH",
+        "category_exclude": [
+          "HH"
+        ]
+      },
+      "intent_source": "llm",
+      "top_result": null
+    },
+    {
+      "query_id": "h05_long_01",
+      "category": "long_query",
+      "query": "gói thầu xây dựng cầu đường giao thông nông thôn kết nối giữa các xã thuộc huyện miền núi phía bắc tỉnh",
+      "passed": true,
+      "total": 150982,
+      "checks": {
+        "topic_contains": true,
+        "category": true
+      },
+      "intent_filters": {
+        "category": "XL"
+      },
+      "intent_source": "rule",
+      "top_result": "Gói thầu số 1: Thi công xây dựng công trình Cải tạo, nâng cấp đường Giao thông nội đồng từ đường trục xã đến đường thau ma thôn Trúc Cầu"
+    },
+    {
+      "query_id": "h05_long_02",
+      "category": "long_query",
+      "query": "dự án mua sắm trang thiết bị y tế hiện đại phục vụ công tác khám chữa bệnh và chăm sóc sức khỏe nhân dân tại bệnh viện đa khoa tỉnh",
+      "passed": true,
+      "total": 179254,
+      "checks": {
+        "topic_contains": true,
+        "category": true
+      },
+      "intent_filters": {
+        "category": "HH"
+      },
+      "intent_source": "rule",
+      "top_result": "Mua sắm thiết bị y tế theo kế hoạch mua sắm năm 2024 phục vụ công tác khám chữa bệnh tại Bệnh viện đa khoa thị xã Kỳ Anh"
+    },
+    {
+      "query_id": "h05_long_03",
+      "category": "long_query",
+      "query": "gói thầu tư vấn lập báo cáo nghiên cứu khả thi và thiết kế bản vẽ thi công cho dự án đầu tư xây dựng trường học",
+      "passed": false,
+      "total": 0,
+      "checks": {
+        "topic_contains": false,
+        "category": true
+      },
+      "intent_filters": {
+        "category": "TV"
+      },
+      "intent_source": "rule",
+      "top_result": null
+    },
+    {
+      "query_id": "h05_long_04",
+      "category": "long_query",
+      "query": "mua sắm hệ thống máy tính phần cứng phần mềm và thiết bị mạng để nâng cấp hạ tầng công nghệ thông tin cho cơ quan hành chính",
+      "passed": false,
+      "total": 178403,
+      "checks": {
+        "topic_contains": false,
+        "category": true
+      },
+      "intent_filters": {
+        "category": "HH"
+      },
+      "intent_source": "rule",
+      "top_result": "Mua sắm thiết bị mạng và thiết bị giám sát hệ thống cho Trung tâm tích hợp dữ liệu"
+    },
+    {
+      "query_id": "h05_long_05",
+      "category": "long_query",
+      "query": "gói thầu xây lắp hệ thống điện chiếu sáng đường phố và lắp đặt camera an ninh giám sát tại các tuyến đường chính trong khu đô thị",
+      "passed": false,
+      "total": 0,
+      "checks": {
+        "topic_contains": false,
+        "category": true
+      },
+      "intent_filters": {
+        "category": "XL"
+      },
+      "intent_source": "rule",
+      "top_result": null
+    },
+    {
+      "query_id": "h11_mixed_lang_01",
+      "category": "mixed_lang",
+      "query": "hệ thống CCTV giám sát",
+      "passed": true,
+      "total": 160513,
+      "checks": {
+        "topic_contains": true,
+        "category": true
+      },
+      "intent_filters": {
+        "category": "HH"
+      },
+      "intent_source": "rule",
+      "top_result": "Thay thế vật tư, linh kiện hệ thống camera giám sát (CCTV)  tại Trung tâm Hội nghị Quốc gia"
+    },
+    {
+      "query_id": "h11_mixed_lang_02",
+      "category": "mixed_lang",
+      "query": "mua sắm thiết bị IoT",
+      "passed": true,
+      "total": 148531,
+      "checks": {
+        "topic_contains": true,
+        "category": true
+      },
+      "intent_filters": {
+        "category": "HH"
+      },
+      "intent_source": "rule",
+      "top_result": "Gói thầu số 09: Cung cấp và lắp đặt thiết bị Hệ thống Quản trị số và Phòng Lab về IoT"
+    },
+    {
+      "query_id": "h11_mixed_lang_03",
+      "category": "mixed_lang",
+      "query": "phần mềm ERP quản lý",
+      "passed": true,
+      "total": 84642,
+      "checks": {
+        "topic_contains": true,
+        "category": true
+      },
+      "intent_filters": {
+        "category": "HH"
+      },
+      "intent_source": "rule",
+      "top_result": "Mua sắm phần mềm quản lý ERP"
+    },
+    {
+      "query_id": "h11_mixed_lang_04",
+      "category": "mixed_lang",
+      "query": "UPS và thiết bị điện",
+      "passed": true,
+      "total": 105306,
+      "checks": {
+        "topic_contains": true,
+        "category": true
+      },
+      "intent_filters": {
+        "category": "HH"
+      },
+      "intent_source": "rule",
+      "top_result": "Thay mới thiết bị và linh kiện cho hệ thống lưu điện UPS phòng Server"
+    },
+    {
+      "query_id": "h11_mixed_lang_05",
+      "category": "mixed_lang",
+      "query": "LED lighting đường phố",
+      "passed": false,
+      "total": 98032,
+      "checks": {
+        "topic_contains": true,
+        "category": false
+      },
+      "intent_filters": {
+        "category": "HH"
+      },
+      "intent_source": "rule",
+      "top_result": "Thay thế đèn lề đường lăn bằng đèn LED"
+    },
+    {
+      "query_id": "h07_multi_filter_01",
+      "category": "multi_filter",
+      "query": "gói thầu xây dựng trường học ở Hà Nội năm 2024 dưới 10 tỷ",
+      "passed": true,
+      "total": 3837,
+      "checks": {
+        "topic_contains": true,
+        "category": true,
+        "location": true,
+        "year": true,
+        "price_max": true
+      },
+      "intent_filters": {
+        "year": 2024,
+        "price_max": 10000000000,
+        "category": "XL",
+        "location": {
+          "include": [
+            "101"
+          ],
+          "exclude": []
+        }
+      },
+      "intent_source": "rule",
+      "top_result": "Gói thầu số 06: Thi công xây dựng"
+    },
+    {
+      "query_id": "h07_multi_filter_02",
+      "category": "multi_filter",
+      "query": "mua sắm thiết bị y tế cho bệnh viện tỉnh Bắc Ninh năm 2024 trên 5 tỷ",
+      "passed": false,
+      "total": 123,
+      "checks": {
+        "topic_contains": false,
+        "category": true,
+        "location": true,
+        "year": true,
+        "price_min": true
+      },
+      "intent_filters": {
+        "year": 2024,
+        "price_min": 5000000000,
+        "category": "HH",
+        "location": {
+          "include": [
+            "223"
+          ],
+          "exclude": []
+        }
+      },
+      "intent_source": "rule",
+      "top_result": "Mua sắm  thiết bị Y tế phục vụ hoạt động thường xuyên"
+    },
+    {
+      "query_id": "h07_multi_filter_03",
+      "category": "multi_filter",
+      "query": "tư vấn thiết kế cầu đường tại Hải Phòng năm 2023",
+      "passed": false,
+      "total": 382,
+      "checks": {
+        "topic_contains": false,
+        "category": true,
+        "location": true,
+        "year": true
+      },
+      "intent_filters": {
+        "year": 2023,
+        "category": "TV",
+        "location": {
+          "include": [
+            "103"
+          ],
+          "exclude": []
+        }
+      },
+      "intent_source": "rule",
+      "top_result": "Gói thầu số 9: Tư vấn thẩm tra an toàn giao thông"
+    },
+    {
+      "query_id": "h07_multi_filter_04",
+      "category": "multi_filter",
+      "query": "gói thầu đang mở thầu ở Đà Nẵng giá từ 2 tỷ đến 5 tỷ",
+      "passed": false,
+      "total": 0,
+      "checks": {
+        "location": false,
+        "price_min": true,
+        "price_max": true
+      },
+      "intent_filters": {
+        "price_min": 2000000000,
+        "price_max": 5000000000,
+        "status": "open",
+        "location": {
+          "include": [
+            "501"
+          ],
+          "exclude": []
+        }
+      },
+      "intent_source": "rule",
+      "top_result": null
+    },
+    {
+      "query_id": "h07_multi_filter_05",
+      "category": "multi_filter",
+      "query": "xây lắp hạ tầng giao thông ở các tỉnh miền Trung năm 2024 trên 20 tỷ",
+      "passed": true,
+      "total": 4090,
+      "checks": {
+        "topic_contains": true,
+        "category": true,
+        "year": true,
+        "price_min": true
+      },
+      "intent_filters": {
+        "year": 2024,
+        "price_min": 20000000000,
+        "category": "XL"
+      },
+      "intent_source": "rule",
+      "top_result": "Thi công hạng mục di chuyển hạ tầng kỹ thuật (đường điện)"
+    },
+    {
+      "query_id": "h10_multi_intent_01",
+      "category": "multi_intent",
+      "query": "y tế và giáo dục ở Hà Nội",
+      "passed": false,
+      "total": 29035,
+      "checks": {
+        "topic_contains": false,
+        "location": true
+      },
+      "intent_filters": {
+        "category": "HH",
+        "location": {
+          "include": [
+            "101"
+          ],
+          "exclude": []
+        }
+      },
+      "intent_source": "rule",
+      "top_result": "Gói 8: Dụng cụ vật tư tiêu hao y tế"
+    },
+    {
+      "query_id": "h10_multi_intent_02",
+      "category": "multi_intent",
+      "query": "mua sắm máy tính và phần mềm",
+      "passed": false,
+      "total": 165790,
+      "checks": {
+        "topic_contains": false,
+        "category": true
+      },
+      "intent_filters": {
+        "category": "HH"
+      },
+      "intent_source": "rule",
+      "top_result": "Gói thầu số 03: Mua sắm máy vi tính, máy in triển khai phần mềm nghiệp vụ"
+    },
+    {
+      "query_id": "h10_multi_intent_03",
+      "category": "multi_intent",
+      "query": "xây dựng và sửa chữa đường giao thông",
+      "passed": false,
+      "total": 150151,
+      "checks": {
+        "topic_contains": false,
+        "category": true
+      },
+      "intent_filters": {
+        "category": "XL"
+      },
+      "intent_source": "rule",
+      "top_result": "Gói thầu số 01: Toàn bộ phần thi công xây dựng và chi phí đảm bảo an toàn giao thông"
+    },
+    {
+      "query_id": "h10_multi_intent_04",
+      "category": "multi_intent",
+      "query": "thiết bị y tế hoặc giáo dục ở Bắc Ninh",
+      "passed": true,
+      "total": 1517,
+      "checks": {
+        "topic_contains": true,
+        "location": true
+      },
+      "intent_filters": {
+        "category": "HH",
+        "location": {
+          "include": [
+            "223"
+          ],
+          "exclude": []
+        }
+      },
+      "intent_source": "rule",
+      "top_result": "Mua sắm trang thiết bị cho Trường THCS Võ Cường năm 2023"
+    },
+    {
+      "query_id": "h10_multi_intent_05",
+      "category": "multi_intent",
+      "query": "tư vấn thiết kế và xây lắp trường học",
+      "passed": false,
+      "total": 0,
+      "checks": {
+        "topic_contains": false
+      },
+      "intent_filters": {
+        "category": "TV"
+      },
+      "intent_source": "rule",
+      "top_result": null
+    },
+    {
+      "query_id": "h09_negation_01",
+      "category": "negation",
+      "query": "xây dựng cầu mới không phải sửa chữa",
+      "passed": true,
+      "total": 338360,
+      "checks": {
+        "topic_contains": true,
+        "not_contains": true
+      },
+      "intent_filters": {
+        "location": {
+          "include": [],
+          "exclude": []
+        },
+        "year": null,
+        "price_min": null,
+        "price_max": null,
+        "status": null,
+        "category": null,
+        "category_exclude": []
+      },
+      "intent_source": "llm",
+      "top_result": "Thi công xây dựng công trình"
+    },
+    {
+      "query_id": "h09_negation_02",
+      "category": "negation",
+      "query": "gói thầu hàng hóa không phải xây lắp",
+      "passed": true,
+      "total": 0,
+      "checks": {
+        "category": true
+      },
+      "intent_filters": {
+        "location": {
+          "include": [],
+          "exclude": []
+        },
+        "year": null,
+        "price_min": null,
+        "price_max": null,
+        "status": null,
+        "category": "HH",
+        "category_exclude": [
+          "XL"
+        ]
+      },
+      "intent_source": "llm",
+      "top_result": null
+    },
+    {
+      "query_id": "h09_negation_03",
+      "category": "negation",
+      "query": "thiết bị y tế trừ thuốc",
+      "passed": true,
+      "total": 335820,
+      "checks": {
+        "topic_contains": true,
+        "not_contains": true
+      },
+      "intent_filters": {
+        "location": {
+          "include": [],
+          "exclude": []
+        },
+        "category_exclude": [
+          "HH"
+        ]
+      },
+      "intent_source": "llm",
+      "top_result": "Gói thầu số 1 Mua sắm trang thiết bị y tế của Trung tâm y tế huyện Phú thiện  năm 2023"
+    },
+    {
+      "query_id": "h09_negation_04",
+      "category": "negation",
+      "query": "xây dựng không phải nhà ở",
+      "passed": true,
+      "total": 88138,
+      "checks": {
+        "topic_contains": true,
+        "not_contains": true
+      },
+      "intent_filters": {
+        "category_exclude": [
+          "XL"
+        ]
+      },
+      "intent_source": "llm",
+      "top_result": "Thi công xây dựng"
+    },
+    {
+      "query_id": "h09_negation_05",
+      "category": "negation",
+      "query": "gói thầu ở Hà Nội nhưng không phải quận Hoàn Kiếm",
+      "passed": true,
+      "total": 69036,
+      "checks": {
+        "not_contains": true,
+        "location": true
+      },
+      "intent_filters": {
+        "location": {
+          "include": [
+            "101"
+          ],
+          "exclude": []
+        }
+      },
+      "intent_source": "llm",
+      "top_result": "Xây lắp công trình"
+    },
+    {
+      "query_id": "h03_rare_term_01",
+      "category": "rare_term",
+      "query": "ISO 9001",
+      "passed": false,
+      "total": 843,
+      "checks": {
+        "topic_contains": false
+      },
+      "intent_filters": {},
+      "intent_source": "rule",
+      "top_result": "Chỉnh lý tài liệu lưu trữ theo tiêu chuẩn ISO 9001:2000"
+    },
+    {
+      "query_id": "h03_rare_term_02",
+      "category": "rare_term",
+      "query": "gói thầu UBND tỉnh Bắc Ninh",
+      "passed": false,
+      "total": 4235,
+      "checks": {
+        "topic_contains": false,
+        "location": true
+      },
+      "intent_filters": {
+        "location": {
+          "include": [
+            "223"
+          ],
+          "exclude": []
+        }
+      },
+      "intent_source": "rule",
+      "top_result": "Gói thầu: Xây lắp"
+    },
+    {
+      "query_id": "h03_rare_term_03",
+      "category": "rare_term",
+      "query": "số hiệu 123/2024/QĐ",
+      "passed": true,
+      "total": 96819,
+      "checks": {
+        "clarification": true
+      },
+      "intent_filters": {
+        "year": 2024
+      },
+      "intent_source": "rule",
+      "top_result": "Thi công xây lắp"
+    },
+    {
+      "query_id": "h03_rare_term_04",
+      "category": "rare_term",
+      "query": "PCA9685 servo controller",
+      "passed": false,
+      "total": 40,
+      "checks": {
+        "topic_contains": false,
+        "category": true
+      },
+      "intent_filters": {
+        "category": "HH"
+      },
+      "intent_source": "rule",
+      "top_result": "SCTX-2024-117: Cung cấp vật tư bộ chia dầu servo valve cho các van điều chỉnh tuabin dây chuyền 2"
+    },
+    {
+      "query_id": "h03_rare_term_05",
+      "category": "rare_term",
+      "query": "vật tư HDPE ống cấp nước",
+      "passed": true,
+      "total": 161417,
+      "checks": {
+        "topic_contains": true,
+        "category": true
+      },
+      "intent_filters": {
+        "category": "HH"
+      },
+      "intent_source": "rule",
+      "top_result": "Cung cấp ống và phụ kiện HDPE"
+    },
+    {
+      "query_id": "h01_semantic_01",
+      "category": "semantic",
+      "query": "cải thiện lưu thông giữa các khu đô thị",
+      "passed": false,
+      "total": 433733,
+      "checks": {
+        "topic_contains": false,
+        "not_contains": false
+      },
+      "intent_filters": {},
+      "intent_source": "rule",
+      "top_result": "Xây lắp"
+    },
+    {
+      "query_id": "h01_semantic_02",
+      "category": "semantic",
+      "query": "nâng cao chất lượng khám chữa bệnh",
+      "passed": false,
+      "total": 326403,
+      "checks": {
+        "topic_contains": false,
+        "not_contains": true
+      },
+      "intent_filters": {},
+      "intent_source": "rule",
+      "top_result": "Gói 3 - Cung cấp thiết bị điều trị tích cực chuyên sâu"
+    },
+    {
+      "query_id": "h01_semantic_03",
+      "category": "semantic",
+      "query": "tăng cường năng lực đội ngũ giáo viên",
+      "passed": false,
+      "total": 364007,
+      "checks": {
+        "topic_contains": false,
+        "category": false
+      },
+      "intent_filters": {},
+      "intent_source": "rule",
+      "top_result": "Số hóa chương trình và tài liệu bồi dưỡng năng lực tiếng Anh (bậc 1-5) cho đội ngũ giáo viên ngoại ngữ"
+    },
+    {
+      "query_id": "h01_semantic_04",
+      "category": "semantic",
+      "query": "đảm bảo nguồn nước sạch cho dân cư",
+      "passed": false,
+      "total": 134560,
+      "checks": {
+        "topic_contains": false,
+        "not_contains": true
+      },
+      "intent_filters": {
+        "category": "XL"
+      },
+      "intent_source": "rule",
+      "top_result": "Xây lắp tuyến ống cấp nước sạch cho người dân thị trấn Thủ Thừa"
+    },
+    {
+      "query_id": "h01_semantic_05",
+      "category": "semantic",
+      "query": "hiện đại hóa hạ tầng công nghệ thông tin",
+      "passed": false,
+      "total": 150820,
+      "checks": {
+        "topic_contains": false,
+        "category": false
+      },
+      "intent_filters": {
+        "category": "XL"
+      },
+      "intent_source": "rule",
+      "top_result": "Cải tạo khu vực tiền sảnh và hạ tầng phụ trợ tại Trung tâm dữ liệu tỉnh"
+    },
+    {
+      "query_id": "h06_short_01",
+      "category": "short_query",
+      "query": "thuốc",
+      "passed": false,
+      "total": 27987,
+      "checks": {
+        "topic_contains": false,
+        "clarification": false
+      },
+      "intent_filters": {
+        "category": "HH"
+      },
+      "intent_source": "rule",
+      "top_result": "Gói thầu số 3: Thuốc dược liệu, thuốc có thành phần dược liệu phối hợp với dược chất hóa dược, thuốc cổ truyền"
+    },
+    {
+      "query_id": "h06_short_02",
+      "category": "short_query",
+      "query": "đèn LED",
+      "passed": true,
+      "total": 12372,
+      "checks": {
+        "topic_contains": true,
+        "category": true
+      },
+      "intent_filters": {
+        "category": "HH"
+      },
+      "intent_source": "rule",
+      "top_result": "Bóng đèn LED"
+    },
+    {
+      "query_id": "h06_short_03",
+      "category": "short_query",
+      "query": "cầu",
+      "passed": false,
+      "total": 78624,
+      "checks": {
+        "topic_contains": false,
+        "clarification": true
+      },
+      "intent_filters": {
+        "category": "XL"
+      },
+      "intent_source": "rule",
+      "top_result": "Xây lắp"
+    },
+    {
+      "query_id": "h06_short_04",
+      "category": "short_query",
+      "query": "máy tính",
+      "passed": true,
+      "total": 72342,
+      "checks": {
+        "topic_contains": true,
+        "category": true
+      },
+      "intent_filters": {
+        "category": "HH"
+      },
+      "intent_source": "rule",
+      "top_result": "Mua sắm máy chụp đáy mắt màu tự động OCT (Máy chụp cắt lớp võng mạc)"
+    },
+    {
+      "query_id": "h06_short_05",
+      "category": "short_query",
+      "query": "phần mềm",
+      "passed": true,
+      "total": 52693,
+      "checks": {
+        "topic_contains": true,
+        "category": true
+      },
+      "intent_filters": {
+        "category": "HH"
+      },
+      "intent_source": "rule",
+      "top_result": "Cung cấp phần mềm và phát triển hệ thống phần mềm"
+    },
+    {
+      "query_id": "h04_similar_diff_01",
+      "category": "similar_diff",
+      "query": "xây dựng cầu mới",
+      "passed": true,
+      "total": 149139,
+      "checks": {
+        "topic_contains": true,
+        "not_contains": true,
+        "category": true
+      },
+      "intent_filters": {
+        "category": "XL"
+      },
+      "intent_source": "rule",
+      "top_result": "Thi công xây dựng công trình"
+    },
+    {
+      "query_id": "h04_similar_diff_02",
+      "category": "similar_diff",
+      "query": "sửa chữa cầu",
+      "passed": true,
+      "total": 88726,
+      "checks": {
+        "topic_contains": true,
+        "not_contains": true,
+        "category": true
+      },
+      "intent_filters": {
+        "category": "XL"
+      },
+      "intent_source": "rule",
+      "top_result": "Gói thầu số 01: Xây lắp công trình"
+    },
+    {
+      "query_id": "h04_similar_diff_03",
+      "category": "similar_diff",
+      "query": "mua sắm thiết bị y tế",
+      "passed": true,
+      "total": 167759,
+      "checks": {
+        "category": true
+      },
+      "intent_filters": {
+        "category": "HH"
+      },
+      "intent_source": "rule",
+      "top_result": "Mua trang thiết bị y tế"
+    },
+    {
+      "query_id": "h04_similar_diff_04",
+      "category": "similar_diff",
+      "query": "tư vấn thiết kế bệnh viện",
+      "passed": true,
+      "total": 50424,
+      "checks": {
+        "category": true
+      },
+      "intent_filters": {
+        "category": "TV"
+      },
+      "intent_source": "rule",
+      "top_result": "Thiết kế nhận diện thương hiệu tại Bệnh viện Phụ sản Trung ương"
+    },
+    {
+      "query_id": "h04_similar_diff_05",
+      "category": "similar_diff",
+      "query": "cung cấp vật tư xây dựng",
+      "passed": true,
+      "total": 0,
+      "checks": {
+        "category": true
+      },
+      "intent_filters": {
+        "category": "HH"
+      },
+      "intent_source": "rule",
+      "top_result": null
+    },
+    {
+      "query_id": "h12_too_broad_01",
+      "category": "too_broad",
+      "query": "gói thầu xây dựng",
+      "passed": true,
+      "total": 147448,
+      "checks": {
+        "total_gt": true,
+        "clarification": true
+      },
+      "intent_filters": {
+        "category": "XL"
+      },
+      "intent_source": "rule",
+      "top_result": "Gói thầu số 16: Chi phí thi công xây dựng+ thi công xây dựng PCCC+ thiết bị PCCC+ dự phòng chi phí thi công xây dựng"
+    },
+    {
+      "query_id": "h12_too_broad_02",
+      "category": "too_broad",
+      "query": "dự án",
+      "passed": true,
+      "total": 149787,
+      "checks": {
+        "total_gt": true,
+        "clarification": true
+      },
+      "intent_filters": {},
+      "intent_source": "rule",
+      "top_result": "Tư vấn thiết kế triển khai sau thiết kế cơ sở (thiết kế BVTC và thiết kế nội thất)"
+    },
+    {
+      "query_id": "h12_too_broad_03",
+      "category": "too_broad",
+      "query": "gói thầu năm 2024",
+      "passed": true,
+      "total": 140284,
+      "checks": {
+        "total_gt": true,
+        "clarification": true
+      },
+      "intent_filters": {
+        "year": 2024
+      },
+      "intent_source": "rule",
+      "top_result": "Gói thầu số 01"
+    },
+    {
+      "query_id": "h12_too_broad_04",
+      "category": "too_broad",
+      "query": "hàng hóa",
+      "passed": true,
+      "total": 179583,
+      "checks": {
+        "total_gt": true,
+        "clarification": true
+      },
+      "intent_filters": {
+        "category": "HH"
+      },
+      "intent_source": "rule",
+      "top_result": "Mua sắm xe ô tô phục vụ công tác đảm bảo trật tự giao thông của Công an tỉnh"
+    },
+    {
+      "query_id": "h12_too_broad_05",
+      "category": "too_broad",
+      "query": "ở Hà Nội",
+      "passed": true,
+      "total": 69036,
+      "checks": {
+        "total_gt": true,
+        "clarification": true
+      },
+      "intent_filters": {
+        "location": {
+          "include": [
+            "101"
+          ],
+          "exclude": []
+        }
+      },
+      "intent_source": "rule",
+      "top_result": "Xây lắp công trình"
+    },
+    {
+      "query_id": "h02_typo_01",
+      "category": "typo",
+      "query": "xd cau duong",
+      "passed": false,
+      "total": 147065,
+      "checks": {
+        "topic_contains": false,
+        "category": true
+      },
+      "intent_filters": {
+        "category": "XL"
+      },
+      "intent_source": "rule",
+      "top_result": "XD-01"
+    },
+    {
+      "query_id": "h02_typo_02",
+      "category": "typo",
+      "query": "benh vien ha noi",
+      "passed": true,
+      "total": 51572,
+      "checks": {
+        "topic_contains": true,
+        "location": true
+      },
+      "intent_filters": {
+        "location": {
+          "include": [
+            "101"
+          ],
+          "exclude": []
+        }
+      },
+      "intent_source": "rule",
+      "top_result": "Cung cấp khí y tế năm 2023 cho bệnh viện Thanh Nhàn"
+    },
+    {
+      "query_id": "h02_typo_03",
+      "category": "typo",
+      "query": "mua sam thiet bi y te",
+      "passed": true,
+      "total": 167759,
+      "checks": {
+        "topic_contains": true,
+        "category": true
+      },
+      "intent_filters": {
+        "category": "HH"
+      },
+      "intent_source": "rule",
+      "top_result": "Gói thầu mua sắm trang thiết bị y tế năm 2023"
+    },
+    {
+      "query_id": "h02_typo_04",
+      "category": "typo",
+      "query": "cap nhat phan mem",
+      "passed": true,
+      "total": 337927,
+      "checks": {
+        "topic_contains": true
+      },
+      "intent_filters": {},
+      "intent_source": "rule",
+      "top_result": "Cập nhật phần mềm bảo mật"
+    },
+    {
+      "query_id": "h02_typo_05",
+      "category": "typo",
+      "query": "sua chua truong hoc",
+      "passed": false,
+      "total": 285149,
+      "checks": {
+        "topic_contains": true,
+        "category": false
+      },
+      "intent_filters": {},
+      "intent_source": "rule",
+      "top_result": "XÂY LẮP (BAO GỒM THIẾT BỊ)"
+    }
+  ]
+}

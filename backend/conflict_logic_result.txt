@@ -1,0 +1,5 @@
+Found 'xây lắp' -> XL
+Found 'tư vấn' -> TV
+
+Matched categories: ['XL', 'TV']
+Conflict: True

@@ -1,0 +1,324 @@
+{
+  "query": "cải thiện lưu thông giữa các khu đô thị",
+  "total": 433733,
+  "results": [
+    {
+      "score": 0.0,
+      "mongo_id": "64cc6316c7fc8411cd52a027",
+      "bid_no": "BP2300361913",
+      "bid_name": "Xây lắp",
+      "procuring_entity": "ỦY BAN NHÂN DÂN XÃ HẢI LỰU",
+      "bid_price": 4042829000.0,
+      "bid_price_unit": "VND",
+      "bid_open_date": "2023-08-14T09:15:00",
+      "bid_close_date": "2023-08-14T09:10:00",
+      "locations": [
+        {
+          "provCode": "219",
+          "provName": "Tỉnh Vĩnh Phúc",
+          "districtCode": "21915",
+          "districtName": null,
+          "wardCode": null,
+          "wardName": null,
+          "_id": "64cc6320c7fc8411cd52a0f8"
+        }
+      ]
+    },
+    {
+      "score": 0.0,
+      "mongo_id": "655352a798cfdbd012d5ad84",
+      "bid_no": "",
+      "bid_name": "Cải tạo, nâng cấp hè đường Hàng Sắt và hè đường Bến Ngự, thành phố Nam Định",
+      "procuring_entity": "Phòng Quản lý đô thị",
+      "bid_price": 12838280000.0,
+      "bid_price_unit": "VND",
+      "bid_open_date": "2023-11-24T04:00:00",
+      "bid_close_date": "2023-11-24T04:00:00",
+      "locations": [
+        {
+          "provCode": "113",
+          "provName": "Tỉnh Nam Định",
+          "districtCode": "11301",
+          "districtName": "Thành phố Nam Định",
+          "wardCode": null,
+          "wardName": null,
+          "_id": "655352a798cfdbd012d5ad85"
+        }
+      ]
+    },
+    {
+      "score": 0.0,
+      "mongo_id": "650c17d145362f3032d4cb38",
+      "bid_no": "BP2300292613",
+      "bid_name": "Gói thầu: Mua sắm vật tư thiết bị các loại đợt 4 năm 2023”\nThuộc các công trình: 1. Cải tạo mạch vòng trung áp khu vực huyện Quỳnh Lưu gồm: Mạch vòng 35kV của ĐZ 371E15.5 và ĐZ 372E15.5 sau TBA 110kV Quỳnh Lưu. 2. Nâng cao độ tin cậy cung cấp điện lưới điện trung áp 22kV sau TBA 110kV Yên Thành (E15.21) giữa ĐZ 476E15.21, ĐZ 477E15.21 theo phương án đa chia - đa nối. 3. Nâng cao độ tin cậy cung cấp điện lưới điện trung áp 22kV sau TBA 110kV Yên Thành (E15.21) giữa ĐZ 472E15.21, ĐZ 474E15.21 theo phương án đa chia - đa nối",
+      "procuring_entity": "CÔNG TY ĐIỆN LỰC NGHỆ AN - CHI NHÁNH TỔNG CÔNG TY ĐIỆN LỰC MIỀN BẮC",
+      "bid_price": 11134814966.0,
+      "bid_price_unit": "VND",
+      "bid_open_date": "2023-10-12T02:00:00",
+      "bid_close_date": "2023-10-12T02:00:00",
+      "locations": [
+        {
+          "provCode": "403",
+          "provName": "Tỉnh Nghệ An",
+          "districtCode": null,
+          "districtName": null,
+          "wardCode": null,
+          "wardName": null,
+          "_id": "650c17e845362f3032d4cc06"
+        }
+      ]
+    },
+    {
+      "score": 0.0,
+      "mongo_id": "66c7053842ab9a32d5180d96",
+      "bid_no": "",
+      "bid_name": "Nâng cấp hệ thống mặt đường, vỉa hè các tuyến đường nội thị Khu trung tâm hành chính huyện",
+      "procuring_entity": "CÔNG TY TNHH ĐẦU TƯ PHÁT TRIỂN TRÍ HƯNG",
+      "bid_price": 10650280000.0,
+      "bid_price_unit": "VND",
+      "bid_open_date": "2024-08-31T01:00:00",
+      "bid_close_date": "2024-08-31T01:00:00",
+      "locations": [
+        {
+          "provCode": "503",
+          "provName": "Tỉnh Quảng Nam",
+          "districtCode": "50304",
+          "districtName": "Huyện Tây Giang",
+          "wardCode": null,
+          "wardName": null,
+          "_id": "66c7053842ab9a32d5180d97"
+        }
+      ]
+    },
+    {
+      "score": 0.0,
+      "mongo_id": "64b9d8d55901d06572c96c26",
+      "bid_no": "BP2300292613",
+      "bid_name": "Gói thầu: Mua sắm vật tư thiết bị các loại đợt 4 năm 2023”\nThuộc các công trình: 1. Cải tạo mạch vòng trung áp khu vực huyện Quỳnh Lưu gồm: Mạch vòng 35kV của ĐZ 371E15.5 và ĐZ 372E15.5 sau TBA 110kV Quỳnh Lưu. 2. Nâng cao độ tin cậy cung cấp điện lưới điện trung áp 22kV sau TBA 110kV Yên Thành (E15.21) giữa ĐZ 476E15.21, ĐZ 477E15.21 theo phương án đa chia - đa nối. 3. Nâng cao độ tin cậy cung cấp điện lưới điện trung áp 22kV sau TBA 110kV Yên Thành (E15.21) giữa ĐZ 472E15.21, ĐZ 474E15.21 theo phương án đa chia - đa nối",
+      "procuring_entity": "CÔNG TY ĐIỆN LỰC NGHỆ AN - CHI NHÁNH TỔNG CÔNG TY ĐIỆN LỰC MIỀN BẮC",
+      "bid_price": 11134814966.0,
+      "bid_price_unit": "VND",
+      "bid_open_date": "2023-08-11T08:00:00",
+      "bid_close_date": "2023-08-11T08:00:00",
+      "locations": [
+        {
+          "provCode": "403",
+          "provName": "Tỉnh Nghệ An",
+          "districtCode": null,
+          "districtName": null,
+          "wardCode": null,
+          "wardName": null,
+          "_id": "64b9d8e35901d06572c96cf7"
+        }
+      ]
+    },
+    {
+      "score": 0.0,
+      "mongo_id": "63525fbb0f318d440af4b2a1",
+      "bid_no": "BP2200137090",
+      "bid_name": "Đường giao thông + cầu trên tuyến",
+      "procuring_entity": "CÔNG TY CỔ PHẦN XÂY DỰNG KIỂM ĐỊNH THUẬN THÀNH",
+      "bid_price": 5102114686.0,
+      "bid_price_unit": "VND",
+      "bid_open_date": "2022-10-31T09:00:00",
+      "bid_close_date": "2022-10-31T09:00:00",
+      "locations": []
+    },
+    {
+      "score": 0.0,
+      "mongo_id": "64fc309ebdbac75c37e00d89",
+      "bid_no": "BP2300368193",
+      "bid_name": "Gói thầu số 04.XL: Thi công xây dựng các hạng mục: (i). Cải tạo, nâng cấp đường vượt lũ phần nền, mặt đường Trần Phú; (ii). Cải tạo, nạo vét kênh thoát nước Khe Leo; (iii). Cải tạo đường Nguyễn Huệ; (iv). Cải tạo đường Huy Cận; (v). Cải tạo đường Bạch Ngọc; (vi). Cải tạo mương thoát nước N22; (vii). Hệ thông cấp điện theo hồ sơ thiết kế bản vẽ thi công được phê duyệt",
+      "procuring_entity": "Ban quản lý dự án đầu tư xây dựng huyện Hương Khê",
+      "bid_price": 119668027000.0,
+      "bid_price_unit": "VND",
+      "bid_open_date": "2023-10-07T01:00:00",
+      "bid_close_date": "2023-10-07T01:00:00",
+      "locations": [
+        {
+          "provCode": "405",
+          "provName": "Tỉnh Hà Tĩnh",
+          "districtCode": "40517",
+          "districtName": null,
+          "wardCode": null,
+          "wardName": null,
+          "_id": "6512d96c5e4758ca733a62db"
+        }
+      ]
+    },
+    {
+      "score": 0.0,
+      "mongo_id": "680060cd74c126294a0ceb4c",
+      "bid_no": "",
+      "bid_name": "Xây lắp + Đảm bảo giao thông",
+      "procuring_entity": "Phòng Kinh tế, Hạ tầng và Đô thị thành phố Phúc Yên",
+      "bid_price": 4597011000.0,
+      "bid_price_unit": "VND",
+      "bid_open_date": "2025-04-26T01:00:00",
+      "bid_close_date": "2025-04-26T01:00:00",
+      "locations": [
+        {
+          "provCode": "219",
+          "provName": "Tỉnh Vĩnh Phúc",
+          "districtCode": "21902",
+          "districtName": "Thành phố Phúc Yên",
+          "wardCode": null,
+          "wardName": null,
+          "_id": "680060cd74c126294a0ceb4d"
+        }
+      ]
+    },
+    {
+      "score": 0.0,
+      "mongo_id": "6385c31b56b29403de937588",
+      "bid_no": "BP2200267027",
+      "bid_name": "Cung cấp vật tư thiết bị và Thi công xây lắp",
+      "procuring_entity": "CÔNG TY ĐIỆN LỰC LÀO CAI - CHI NHÁNH TỔNG CÔNG TY ĐIỆN LỰC MIỀN BẮC",
+      "bid_price": 10179811000.0,
+      "bid_price_unit": "VND",
+      "bid_open_date": "2022-12-12T02:00:00",
+      "bid_close_date": "2022-12-12T02:00:00",
+      "locations": [
+        {
+          "provCode": "205",
+          "provName": "Tỉnh Lào Cai",
+          "districtCode": "20501",
+          "districtName": null,
+          "wardCode": null,
+          "wardName": null,
+          "_id": "6385c32956b29403de9376db"
+        }
+      ]
+    },
+    {
+      "score": 0.0,
+      "mongo_id": "65426ee94743386bfd711c84",
+      "bid_no": "BP2300579748",
+      "bid_name": "CĐT-XL01: Xây dựng cầu Mộc Hóa, Sa Đéc, Hồng Ngự, Mỏ Cày; cải tạo cầu Giồng Găng;  tháo dỡ cầu Măng Thít (bao gồm đảm bảo an toàn giao thông)",
+      "procuring_entity": "Ban quản lý các dự án đường thủy",
+      "bid_price": 792498048454.0,
+      "bid_price_unit": "VND",
+      "bid_open_date": "2023-11-21T04:00:00",
+      "bid_close_date": "2023-11-21T04:00:00",
+      "locations": [
+        {
+          "provCode": "801",
+          "provName": "Tỉnh Long An",
+          "districtCode": "80129",
+          "districtName": "Thị xã Kiến Tường",
+          "wardCode": null,
+          "wardName": null,
+          "_id": "654d79c598cfdbd012d4998a"
+        },
+        {
+          "provCode": "811",
+          "provName": "Tỉnh Bến Tre",
+          "districtCode": "81107",
+          "districtName": "Huyện Mỏ Cày Nam",
+          "wardCode": null,
+          "wardName": null,
+          "_id": "654d79c598cfdbd012d4998b"
+        },
+        {
+          "provCode": "803",
+          "provName": "Tỉnh Đồng Tháp",
+          "districtCode": "80303",
+          "districtName": "Thành phố Sa Đéc",
+          "wardCode": null,
+          "wardName": null,
+          "_id": "654d79c598cfdbd012d4998c"
+        },
+        {
+          "provCode": "803",
+          "provName": "Tỉnh Đồng Tháp",
+          "districtCode": "80307",
+          "districtName": "Huyện Hồng Ngự",
+          "wardCode": null,
+          "wardName": null,
+          "_id": "654d79c598cfdbd012d4998d"
+        },
+        {
+          "provCode": "809",
+          "provName": "Tỉnh Vĩnh Long",
+          "districtCode": "80905",
+          "districtName": "Huyện Mang Thít",
+          "wardCode": null,
+          "wardName": null,
+          "_id": "654d79c598cfdbd012d4998e"
+        }
+      ]
+    }
+  ],
+  "took_ms": 353.0,
+  "intent": "rule",
+  "methods_used": [
+    "hybrid"
+  ],
+  "filters_applied": {},
+  "scope": "new",
+  "no_new_search": false,
+  "focus_rank": null,
+  "fast_path": null,
+  "session_state": {
+    "filters": {},
+    "topic": "cải thiện lưu thông giữa các khu đô thị",
+    "offset": 10,
+    "total_matched": 433733,
+    "focus_id": null,
+    "ranked_count": 50,
+    "ranked_ids": [
+      "64cc6316c7fc8411cd52a027",
+      "655352a798cfdbd012d5ad84",
+      "650c17d145362f3032d4cb38",
+      "66c7053842ab9a32d5180d96",
+      "64b9d8d55901d06572c96c26",
+      "63525fbb0f318d440af4b2a1",
+      "64fc309ebdbac75c37e00d89",
+      "680060cd74c126294a0ceb4c",
+      "6385c31b56b29403de937588",
+      "65426ee94743386bfd711c84",
+      "656472a098cfdbd012d84ca0",
+      "65bb096329827ab8d50f9fde",
+      "66067fa837855eb93aab9d2f",
+      "655dbee398cfdbd012d7241f",
+      "652f89f08f30c21fe0c69c56",
+      "64252c791576914eb00c9cc1",
+      "6675644991bce7d22bb2d3f7",
+      "651552510c1d78d745539e00",
+      "64a7ecc96db37f43fb9a089d",
+      "6780cf7e3bf9d25ba7023eab",
+      "6568701a7e0298fa90df7c4c",
+      "6773a986eb9931a21b5b626a",
+      "66eba1db258436d60f36de5c",
+      "682fe9910a45ed7b1cf07ee5",
+      "657ac0b56957722f47a70a3c",
+      "667ab18aa0d67fd4a5e5f3a7",
+      "652f470a37f362ba74324330",
+      "6709df3c4faf9578ef0d4640",
+      "649ab35a4788112290d6c5c2",
+      "680c63bf5a93098520abcd58",
+      "64d1f2ac1ae0a8fcddd0ed1b",
+      "66da7e59689ab77dd38d83bc",
+      "6423daff9b53e8ab71ed4285",
+      "66da7e56689ab77dd38d8395",
+      "638dc4c0fd96bce1f89f1b51",
+      "6615e11db932986f94577910",
+      "6520f3e751bbb8a752e85e65",
+      "66da7e56689ab77dd38d83a1",
+      "66da7e5a689ab77dd38d83d2",
+      "66eab2bf72156c85bf4b5e18",
+      "67187be843f0bc2dfa867d38",
+      "652f51af00f4efed25972b44",
+      "64994cade6e2549024602f7a",
+      "64feefc623ea9c7751ac652d",
+      "640e9c66fd5e43070a5190fa",
+      "65165665c808c4cb749537e3",
+      "65e7af7a29827ab8d51374f8",
+      "6541a03c827afe10d7913e09",
+      "637f3d2940b2b50d7b994ecb",
+      "6676535701d2f22b0458a131"
+    ],
+    "output_mode": "list"
+  },
+  "clarification": null
+}
