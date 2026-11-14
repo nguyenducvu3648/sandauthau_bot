@@ -322,9 +322,16 @@ def parse(query: str, province_lookup=None) -> Dict[str, Any]:
         clarification_question = "Không tìm thấy số hiệu này trong dữ liệu. Vui lòng kiểm tra lại mã hoặc bổ sung tên gói thầu."
 
     unresolved = list(signals)
+    topic = _strip_spans(query, spans)
+    intent_topics = [
+        part.strip()
+        for part in re.split(r"\s+(?:v\u00e0|ho\u1eb7c|and|or)\s+", topic, flags=re.I)
+        if part.strip()
+    ]
     return {
         "filters": filters,
-        "topic": _strip_spans(query, spans),
+        "topic": topic,
+        "intent_topics": intent_topics,
         "sort": sort,
         "needs_llm": bool(signals),
         "llm_signals": signals,

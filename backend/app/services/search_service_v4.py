@@ -45,6 +45,7 @@ class IntentAnalysis:
     source: str = "llm"  # llm | rule | rule_degraded (LLM chết, luật đỡ)
     unapplied: List[str] = field(default_factory=list)  # ý user KHÔNG áp dụng được
     llm_called: bool = False  # lượt này có thực sự gọi LLM không (test: no_llm_analysis)
+    intent_topics: List[str] = field(default_factory=list)
 
 
 @dataclass
@@ -367,6 +368,7 @@ class IntentAnalyzer:
             parse_time_ms=(time.time() - start) * 1000,
             source=source,
             unapplied=rule.get("unresolved", rule.get("llm_signals", [])) if degraded else [],
+            intent_topics=rule.get("intent_topics", []),
         )
 
     def _build_prompt(self, query: str, session: Optional[Dict], today: str) -> str:
@@ -444,6 +446,7 @@ JSON:"""
             source=llm.source,
             unapplied=llm.unapplied,
             llm_called=llm.llm_called,
+            intent_topics=rule.get("intent_topics") or llm.intent_topics,
         )
 
     def _validate(self, data: Dict) -> IntentAnalysis:
@@ -473,7 +476,8 @@ JSON:"""
             top_n=data.get("top_n"),
             compare_entities=data.get("compare_entities"),
             needs_clarification=data.get("needs_clarification", False),
-            clarification_question=data.get("clarification_question")
+            clarification_question=data.get("clarification_question"),
+            intent_topics=data.get("intent_topics", []),
         )
 
 
@@ -750,7 +754,7 @@ class SearchExecutor:
         )
         intent_parts = [
             part.strip()
-            for part in re.split(r"\s+(?:và|hoặc|and|or)\s+", topic, flags=re.I)
+                for part in re.split(r"\s+(?:v\u00e0|ho\u1eb7c|and|or)\s+", topic, flags=re.I)
             if part.strip()
         ]
         topic_phrases = [
@@ -889,13 +893,16 @@ class SearchExecutor:
         self,
         topic: str,
         filters: Dict[str, Any],
-        k: int = 40
+        k: int = 40,
+        intent_topics: Optional[List[str]] = None,
     ) -> Tuple[List[str], Dict[str, float], int, Dict[str, Any]]:
         """Run one search per explicit intent and merge the ranked candidates."""
-        parts = [
-            part.strip() for part in re.split(r"\s+(?:v?|ho?c|and|or)\s+", topic, flags=re.I)
-            if len(part.strip().split()) >= 1
-        ]
+        parts = [part.strip() for part in (intent_topics or []) if part.strip()]
+        if not parts:
+            parts = [
+                part.strip() for part in re.split(r"\s+(?:v\u00e0|ho\u1eb7c|and|or)\s+", topic, flags=re.I)
+                if len(part.strip().split()) >= 1
+            ]
         parts = list(dict.fromkeys(parts))
         if len(parts) <= 1:
             return self._search_hybrid_single(topic, filters, k)
@@ -1280,7 +1287,7 @@ class SearchServiceV4:
             timings["search"] = (time.time() - t4) * 1000
 
         elif method == "hybrid":
-            ranked_ids, scores, total, branch_info = self.executor.search_hybrid(topic, merged_filters)
+            ranked_ids, scores, total, branch_info = self.executor.search_hybrid(topic, merged_filters, intent_topics=analysis.intent_topics)
             scores_map = scores
             timings["search"] = (time.time() - t4) * 1000
             timings["branch_info"] = branch_info
@@ -1403,7 +1410,7 @@ class SearchServiceV4:
                         # Retry without price filter
                         relaxed = {k: v for k, v in merged_filters.items() if k not in ["price_min", "price_max"]}
                         if topic:
-                            ranked_ids, scores, total_matched, _ = self.executor.search_hybrid(topic, relaxed)
+                            ranked_ids, scores, total_matched, _ = self.executor.search_hybrid(topic, relaxed, intent_topics=analysis.intent_topics)
                             if len(ranked_ids) > 0:
                                 bids = self._fetch_by_ids(ranked_ids[:10])
                                 for doc in bids:
@@ -1420,7 +1427,7 @@ class SearchServiceV4:
                     relaxed = {k: v for k, v in merged_filters.items() if k != "year"}
                     total_matched = 0
                     if topic:
-                        ranked_ids, scores, total_matched, _ = self.executor.search_hybrid(topic, relaxed)
+                        ranked_ids, scores, total_matched, _ = self.executor.search_hybrid(topic, relaxed, intent_topics=analysis.intent_topics)
                     else:
                         bids, total_new = self.executor.search_filter_only(relaxed, analysis.sort)
                         total = total_new
