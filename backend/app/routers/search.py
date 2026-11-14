@@ -504,6 +504,8 @@ async def search_v4_with_answer(request: AutoSearchRequest):
                 "topic": result._debug_intent.get("topic"),
                 "filters": result._debug_intent.get("filters"),
                 "sort": result._debug_intent.get("sort"),
+                "needs_clarification": result._debug_intent.get("needs_clarification", False),
+                "clarification_question": result._debug_intent.get("clarification_question"),
                 "fast_path": result.method == "code_lookup",
                 "focus_rank": session.get("focus_rank") if session else None,
             })

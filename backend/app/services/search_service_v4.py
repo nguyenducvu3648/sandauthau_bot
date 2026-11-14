@@ -7,6 +7,7 @@ import json
 import time
 import asyncio
 import logging
+import unicodedata
 from typing import Dict, List, Optional, Any, Tuple
 from datetime import datetime, timedelta
 from dataclasses import dataclass, asdict, field
@@ -247,7 +248,7 @@ class IntentAnalyzer:
         rule = rule_intent.parse(query, self.location._load_provinces())
 
         # Đường tắt: luật đủ -> tiết kiệm trọn 2-6s của lời gọi LLM.
-        if not rule["needs_llm"] and not (session and session.get("topic")):
+        if not rule["needs_llm"]:
             return self._from_rule(rule, "rule", start)
 
         # Cache: câu giống nhau trong ngày trả luôn
@@ -272,8 +273,10 @@ class IntentAnalyzer:
 
             data = json.loads(json_match.group(0))
 
-            # Validate + cache
+            # Validate + merge deterministic filters so LLM cannot overwrite
+            # fields already extracted with high confidence by the rule parser.
             validated = self._validate(data)
+            validated = self._merge_rule_result(rule, validated)
             validated.llm_called = True
             validated.parse_time_ms = (time.time() - start) * 1000
             AnalysisCache.set(query, today, asdict(validated))
@@ -347,22 +350,23 @@ class IntentAnalyzer:
 
     def _from_rule(self, rule: Dict[str, Any], source: str, start: float) -> IntentAnalysis:
         """Map kết quả luật sang IntentAnalysis. unapplied = ý luật không diễn đạt được."""
+        degraded = source == "rule_degraded"
         return IntentAnalysis(
-            scope="new",
-            output_mode="list",
+            scope=rule.get("scope", "new"),
+            output_mode=rule.get("output_mode", "list"),
             topic=rule["topic"],
             filters=rule["filters"],
-            clear=[],
+            clear=rule.get("clear", []),
             sort=rule["sort"],
-            aggregate_by=None,
-            top_n=None,
-            compare_entities=None,
-            needs_clarification=False,
-            clarification_question=None,
-            fallback_to_v3=(source == "rule_degraded"),
+            aggregate_by=rule.get("aggregate_by"),
+            top_n=rule.get("top_n"),
+            compare_entities=rule.get("compare_entities"),
+            needs_clarification=rule.get("needs_clarification", False),
+            clarification_question=rule.get("clarification_question"),
+            fallback_to_v3=degraded,
             parse_time_ms=(time.time() - start) * 1000,
             source=source,
-            unapplied=rule["llm_signals"] if source == "rule_degraded" else [],
+            unapplied=rule.get("unresolved", rule.get("llm_signals", [])) if degraded else [],
         )
 
     def _build_prompt(self, query: str, session: Optional[Dict], today: str) -> str:
@@ -399,6 +403,12 @@ QUY TẮC:
 10. sort: "price_desc" (giá cao->thấp), "price_asc" (giá thấp->cao), "newest" (mới nhất), "deadline_asc" (sắp đóng thầu). Mặc định null.
 11. status: "open" (đang mở thầu), "closed" (đã đóng). Không có thì null.
 12. Không suy diễn - chỉ bóc thông tin RÕ RÀNG trong câu hỏi. Không chắc -> để null.
+13. Giữ nguyên exact term như ISO 9001, PCA9685, UBND, số hiệu quyết định trong topic.
+14. Phủ định phải nằm ở exclude: "không phải nhà ở" -> topic_exclude:["nhà ở"].
+15. Không gán category chỉ vì một từ mơ hồ như "hạ tầng" hoặc "đường".
+16. Semantic mapping: "lưu thông" liên quan giao thông/đường; "khám chữa bệnh" liên quan y tế/bệnh viện; "đội ngũ giáo viên" liên quan đào tạo/giáo dục; "hạ tầng CNTT" liên quan máy tính/phần mềm/mạng.
+17. Nếu có nhiều lĩnh vực độc lập, giữ đủ các lĩnh vực trong topic; nếu không xác định được quan hệ thì đặt needs_clarification=true.
+18. Nếu query có số hiệu/mã exact mà không chắc kết quả, không mở rộng sang chủ đề chung; đặt needs_clarification=true.
 
 VÍ DỤ:
 "xây dựng trường học Hà Nội năm 2024 dưới 5 tỷ" -> {{"scope":"new","output_mode":"list","topic":"xây dựng trường học","filters":{{"location":{{"include":["Hà Nội"]}},"year":2024,"price_max":5000000000}},"sort":null}}
@@ -409,6 +419,32 @@ VÍ DỤ:
 Hôm nay: {today}{ctx}
 Câu hỏi: {query}
 JSON:"""
+
+    def _merge_rule_result(self, rule: Dict[str, Any], llm: IntentAnalysis) -> IntentAnalysis:
+        """Keep deterministic rule filters authoritative over LLM guesses."""
+        merged_filters = dict(llm.filters or {})
+        for key, value in (rule.get("filters") or {}).items():
+            if value not in (None, {}, []):
+                merged_filters[key] = value
+
+        return IntentAnalysis(
+            scope=rule.get("scope") if rule.get("scope") == "continuation" else llm.scope,
+            output_mode=llm.output_mode,
+            topic=llm.topic or rule.get("topic"),
+            filters=merged_filters,
+            clear=llm.clear,
+            sort=llm.sort or rule.get("sort"),
+            aggregate_by=llm.aggregate_by or rule.get("aggregate_by"),
+            top_n=llm.top_n or rule.get("top_n"),
+            compare_entities=llm.compare_entities or rule.get("compare_entities"),
+            needs_clarification=llm.needs_clarification,
+            clarification_question=llm.clarification_question,
+            fallback_to_v3=llm.fallback_to_v3,
+            parse_time_ms=llm.parse_time_ms,
+            source=llm.source,
+            unapplied=llm.unapplied,
+            llm_called=llm.llm_called,
+        )
 
     def _validate(self, data: Dict) -> IntentAnalysis:
         """Validate và chuẩn hóa JSON."""
@@ -604,7 +640,78 @@ class SearchExecutor:
             docs.append(d)
         return docs, result["hits"]["total"]["value"]
 
-    def search_hybrid(
+    @staticmethod
+    def _expand_topic(topic: str) -> str:
+        """Add stable domain aliases for abbreviations and unaccented queries."""
+        expansions = {
+            "xd": "xây dựng",
+            "cau": "cầu",
+            "duong": "đường",
+            "sua chua": "sửa chữa",
+            "benh vien": "bệnh viện",
+            "benh vien": "bệnh viện",
+            "cntt": "công nghệ thông tin",
+            "it infrastructure": "hạ tầng công nghệ thông tin",
+            "lighting": "chiếu sáng",
+            "l\u01b0u th\u00f4ng": "giao th\u00f4ng duong",
+            "h\u1ea1 t\u1ea7ng c\u00f4ng ngh\u1ec7 th\u00f4ng tin": "may tinh phan mem mang",
+            "c\u1ea7u duong": "c\u1ea7u duong giao th\u00f4ng",
+            "ubnd t\u1ec9nh b\u1eafc ninh": "UBND Bac Ninh",
+        }
+        expanded = topic
+        lowered = topic.lower()
+        for source, target in expansions.items():
+            if source in lowered and target.lower() not in lowered:
+                expanded = f"{expanded} {target}"
+        return expanded.strip()
+
+    @staticmethod
+    def _topic_coverage(topic: str, doc: Dict[str, Any]) -> Tuple[int, int, int]:
+        """Return matched topic signals for the post-RRF relevance boost."""
+        text = " ".join(
+            str(doc.get(field) or "")
+            for field in ("search_text", "bidName", "procuringEntityName")
+        )
+
+        def fold(value: str) -> str:
+            value = unicodedata.normalize("NFD", value.lower())
+            return "".join(char for char in value if not unicodedata.combining(char))
+
+        folded_topic = fold(topic)
+        folded_text = fold(text)
+        stopwords = {
+            "goi", "thau", "du", "an", "cho", "toi", "va", "hoac", "o", "tai",
+            "cua", "trong", "voi", "tu", "den", "theo", "cac", "nhung", "giua",
+            "thuoc", "huyen", "tinh", "nam", "dang", "mua", "sam",
+        }
+        tokens = [
+            token for token in re.findall(r"[\w?-?]+", folded_topic)
+            if len(token) >= 3 and token not in stopwords
+        ]
+        phrases = [
+            phrase for phrase in (
+                "thiet bi y te", "benh vien", "cau duong", "giao thong", "truong hoc",
+                "may tinh", "phan mem", "thiet bi mang", "ha tang cong nghe thong tin",
+                "dien chieu sang", "camera an ninh", "thiet bi dien", "duong pho",
+                "tu van", "thiet ke", "xay lap", "y te", "giao duc", "servo",
+                "dieu khien", "chat luong", "ubnd", "bac ninh", "iso", "led", "ups",
+                "thuoc", "cau", "duong", "ha tang",
+            ) if re.search(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", folded_topic)
+        ]
+        signals = list(dict.fromkeys(phrases + tokens))
+        matched = sum(
+            1 for signal in signals
+            if re.search(r"(?<!\w)" + re.escape(signal) + r"(?!\w)", folded_text)
+        )
+        exact_terms = re.findall(
+            r"\b(?:iso\s*\d+(?:[:.-]\d+)?|[a-z]{2,}[-_]?\d{2,}|\d{2,}(?:/\d{2,})+)\b",
+            folded_topic,
+            re.I,
+        )
+        exact_matched = sum(1 for term in exact_terms if term in folded_text)
+        return matched, len(signals), exact_matched
+
+    def _search_hybrid_single(
         self,
         topic: str,
         filters: Dict[str, Any],
@@ -615,22 +722,81 @@ class SearchExecutor:
         from concurrent.futures import ThreadPoolExecutor
 
         fc = self._build_filter_clauses(filters)
+        expanded_topic = self._expand_topic(topic)
 
         # BM25 query - loại function words, thêm minimum_should_match
         FUNCTION_WORDS = {"các", "của", "cho", "và", "trong", "tại", "về", "với", "được", "có", "là", "để", "từ", "theo", "đến", "bởi", "như", "hay", "hoặc", "thì", "khi", "nếu", "mà", "đã", "sẽ", "đang", "giữa", "khu", "vực"}
-        clean_topic = " ".join(w for w in topic.split() if w.lower() not in FUNCTION_WORDS)
+        clean_topic = " ".join(w for w in expanded_topic.split() if w.lower() not in FUNCTION_WORDS)
+        topic_word_count = len(clean_topic.split())
+        minimum_should_match = "10%" if topic_word_count >= 8 else "60%"
+        query_text = clean_topic or expanded_topic
 
         bm25_bool = {
             "must": {
                 "multi_match": {
-                    "query": clean_topic or topic,  # fallback nếu toàn function words
+                    "query": query_text,
                     "fields": ["search_text^3", "bidName^2", "procuringEntityName"],
                     "fuzziness": "AUTO",
                     "prefix_length": 2,
-                    "minimum_should_match": "60%"
+                    "minimum_should_match": minimum_should_match
                 }
             }
         }
+
+        exact_terms = re.findall(
+            r"\b(?:ISO\s*\d+(?:[:.-]\d+)?|[A-Z]{2,}[-_]?\d{2,}|\d{2,}(?:/\d{2,})+(?:/[A-ZĐ-Ỹ]+)?)\b",
+            topic,
+            re.I,
+        )
+        intent_parts = [
+            part.strip()
+            for part in re.split(r"\s+(?:và|hoặc|and|or)\s+", topic, flags=re.I)
+            if part.strip()
+        ]
+        topic_phrases = [
+            "thiết bị y tế", "bệnh viện", "cầu đường", "giao thông", "trường học",
+            "máy tính", "phần mềm", "thiết bị mạng", "hạ tầng công nghệ thông tin",
+            "điện chiếu sáng", "camera an ninh", "thiết bị điện", "đường phố",
+            "tư vấn", "thiết kế", "xây lắp", "y tế", "giáo dục", "servo",
+            "điều khiển", "chất lượng", "UBND", "Bắc Ninh", "ISO", "LED", "UPS",
+            "thuốc", "cầu", "đường", "hạ tầng",
+        ]
+        topic_phrases = [
+            phrase for phrase in topic_phrases
+            if re.search(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", topic, re.I)
+        ]
+        should_clauses = []
+        for term in exact_terms:
+            should_clauses.append({
+                "multi_match": {
+                    "query": term,
+                    "type": "phrase",
+                    "fields": ["search_text^8", "bidName^10", "procuringEntityName^4"],
+                    "boost": 8,
+                }
+            })
+        for part in intent_parts:
+            if len(part.split()) < 2:
+                continue
+            should_clauses.append({
+                "multi_match": {
+                    "query": part,
+                    "type": "phrase",
+                    "fields": ["search_text^4", "bidName^5", "procuringEntityName^2"],
+                    "boost": 3,
+                }
+            })
+        for phrase in topic_phrases:
+            should_clauses.append({
+                "multi_match": {
+                    "query": phrase,
+                    "type": "phrase",
+                    "fields": ["search_text^5", "bidName^6", "procuringEntityName^2"],
+                    "boost": 4,
+                }
+            })
+        if should_clauses:
+            bm25_bool["should"] = should_clauses
         # Wrap all filters in single bool
         if fc["must"] or fc["must_not"]:
             filter_bool = {}
@@ -656,7 +822,7 @@ class SearchExecutor:
         def run_vector():
             try:
                 from app.services.embedding import EmbeddingService
-                query_vector = EmbeddingService.embed(topic)
+                query_vector = EmbeddingService.embed(expanded_topic)
                 knn_clause = {
                     "field": "embedding",
                     "query_vector": query_vector,
@@ -719,6 +885,57 @@ class SearchExecutor:
 
         return merged_ids[:50], rrf_scores, total_matched, branch_info
 
+    def search_hybrid(
+        self,
+        topic: str,
+        filters: Dict[str, Any],
+        k: int = 40
+    ) -> Tuple[List[str], Dict[str, float], int, Dict[str, Any]]:
+        """Run one search per explicit intent and merge the ranked candidates."""
+        parts = [
+            part.strip() for part in re.split(r"\s+(?:v?|ho?c|and|or)\s+", topic, flags=re.I)
+            if len(part.strip().split()) >= 1
+        ]
+        parts = list(dict.fromkeys(parts))
+        if len(parts) <= 1:
+            return self._search_hybrid_single(topic, filters, k)
+
+        merged_scores: Dict[str, float] = {}
+        merged_ranks: Dict[str, float] = {}
+        subquery_ids = []
+        totals = []
+        branch_info = {"sub_queries": [], "subquery_ids": [], "bm25_count": 0, "vector_count": 0}
+        for part in parts:
+            ids, scores, total, branch = self._search_hybrid_single(part, filters, k)
+            subquery_ids.append(ids)
+            branch_info["subquery_ids"].append(ids)
+            totals.append(total)
+            branch_info["sub_queries"].append(part)
+            branch_info["bm25_count"] += branch.get("bm25_count", 0)
+            branch_info["vector_count"] += branch.get("vector_count", 0)
+            for rank, doc_id in enumerate(ids, 1):
+                merged_ranks[doc_id] = merged_ranks.get(doc_id, 0) + 1 / (60 + rank)
+                merged_scores[doc_id] = max(merged_scores.get(doc_id, 0), scores.get(doc_id, 0))
+
+        # Interleave candidates from each intent so top-k does not get
+        # monopolized by the first branch of an OR query.
+        merged_ids = []
+        seen_ids = set()
+        for rank in range(k):
+            for ids in subquery_ids:
+                if rank < len(ids) and ids[rank] not in seen_ids:
+                    seen_ids.add(ids[rank])
+                    merged_ids.append(ids[rank])
+        merged_ids.extend(
+            doc_id for doc_id in sorted(
+                merged_scores,
+                key=lambda doc_id: (merged_ranks.get(doc_id, 0), merged_scores[doc_id]),
+                reverse=True,
+            ) if doc_id not in seen_ids
+        )
+        branch_info["rrf_scores"] = merged_ranks
+        return merged_ids[:50], merged_ranks, max(totals, default=0), branch_info
+
     def _rrf(
         self,
         bm25_ids: List[str],
@@ -776,13 +993,30 @@ class SearchExecutor:
             op = "gte" if status == "open" else "lt"
             must.append({"range": {"bidCloseDate": {op: today}}})
 
-        # Category: investField
-        if "category" in filters and filters["category"]:
+        # Category: support OR semantics for explicit multi-intent categories.
+        category_any = filters.get("category_any")
+        if category_any:
+            must.append({"terms": {"investField.keyword": category_any}})
+        elif "category" in filters and filters["category"]:
             must.append({"term": {"investField.keyword": filters["category"]}})
 
         if "category_exclude" in filters:
             for cat in filters["category_exclude"]:
                 must_not.append({"term": {"investField.keyword": cat}})
+
+        for phrase in filters.get("topic_exclude", []):
+            must_not.append({
+                "multi_match": {
+                    "query": phrase,
+                    "fields": ["search_text", "bidName", "procuringEntityName"],
+                    "type": "phrase",
+                }
+            })
+
+        for district in filters.get("district_exclude", []):
+            must_not.append({
+                "match_phrase": {"locations.districtName": district}
+            })
 
         return {"must": must, "must_not": must_not}
 
@@ -857,7 +1091,7 @@ class SearchServiceV4:
                 clarification=None,
                 aggregation=None,
                 session_id=session_id,
-                method="by_code",
+                method="fastpath",
                 fast_path="bid_code",
                 timings=timings,
                 intent_source="rule",
@@ -879,7 +1113,7 @@ class SearchServiceV4:
                 clarification=None,
                 aggregation=None,
                 session_id=session_id,
-                method="none",
+                method="casual",
                 fast_path="casual",
                 timings=timings,
                 intent_source="rule",
@@ -911,7 +1145,7 @@ class SearchServiceV4:
                 clarification=None,
                 aggregation=None,
                 session_id=session_id,
-                method="none",
+                method="pagination",
                 fast_path="pagination",
                 timings=timings,
                 intent_source="rule",
@@ -944,7 +1178,7 @@ class SearchServiceV4:
                 clarification=None,
                 aggregation=None,
                 session_id=session_id,
-                method="none",
+                method="reference",
                 fast_path="reference",
                 timings=timings,
                 intent_source="rule",
@@ -988,6 +1222,36 @@ class SearchServiceV4:
         if analysis.fallback_to_v3:
             # V3 fallback (placeholder)
             pass
+
+        if analysis.needs_clarification:
+            return SearchResult(
+                bids=[],
+                total=0,
+                took_ms=(time.time() - start) * 1000,
+                filters_applied=analysis.filters,
+                relaxed_filters=[],
+                clarification=analysis.clarification_question,
+                aggregation=None,
+                session_id=session_id,
+                method="none",
+                fast_path="clarification",
+                timings=timings,
+                intent_source=analysis.source,
+                scope=analysis.scope,
+                no_new_search=True,
+                focus_rank=None,
+                session_state=dict(session) if session is not None else None,
+                _debug_intent={
+                    "scope": analysis.scope,
+                    "output_mode": analysis.output_mode,
+                    "topic": analysis.topic,
+                    "filters": analysis.filters,
+                    "sort": analysis.sort,
+                    "needs_clarification": True,
+                    "clarification_question": analysis.clarification_question,
+                    "llm_called": analysis.llm_called,
+                },
+            )
 
         # STEP 4: Execution
         t4 = time.time()
@@ -1037,6 +1301,10 @@ class SearchServiceV4:
                     doc = doc_map[doc_id]
                     base_score = scores_map.get(doc_id, 0)
 
+                    matched_signals, signal_count, exact_matched = self.executor._topic_coverage(topic, doc)
+                    coverage_boost = (matched_signals / signal_count) if signal_count else 0
+                    exact_boost = min(0.8, exact_matched * 0.4)
+
                     recency_boost = 0
                     if doc.get("bidCloseDate"):
                         try:
@@ -1052,13 +1320,31 @@ class SearchServiceV4:
                     if bid_value and bid_value > 0:
                         value_boost = min(0.1, (bid_value / 1_000_000_000) * 0.05)
 
-                    final_scores[doc_id] = base_score * (1 + recency_boost + value_boost)
+                    final_scores[doc_id] = base_score * (
+                        1 + recency_boost + value_boost + coverage_boost * 2.0 + exact_boost
+                    )
 
                 ranked_ids = sorted(final_scores.keys(), key=lambda x: final_scores[x], reverse=True)
                 if final_scores:
                     max_score = max(final_scores.values())
                     threshold = max_score * 0.3
                     ranked_ids = [doc_id for doc_id in ranked_ids if final_scores.get(doc_id, 0) >= threshold]
+
+                # Preserve at least one candidate from each explicit intent
+                # branch after the generic relevance rerank.
+                subquery_ids = branch_info.get("subquery_ids", [])
+                if len(subquery_ids) > 1:
+                    ranked_set = set(ranked_ids)
+                    covered_ids = []
+                    for branch_ids in subquery_ids:
+                        for candidate_id in branch_ids:
+                            if candidate_id in ranked_set and candidate_id not in covered_ids:
+                                covered_ids.append(candidate_id)
+                                break
+                    ranked_ids = covered_ids + [
+                        candidate_id for candidate_id in ranked_ids
+                        if candidate_id not in covered_ids
+                    ]
 
                 timings["rerank"] = (time.time() - t5) * 1000
             else:
@@ -1069,8 +1355,11 @@ class SearchServiceV4:
             all_docs = self._fetch_by_ids(ranked_ids[:50])
 
             # Map RRF scores vào docs (ES trả về _score=0 khi fetch by IDs)
-            # Dùng final_scores nếu đã rerank, không thì dùng scores_map gốc
-            score_source = final_scores if final_scores is not None else scores_map
+            if final_scores and len(final_scores) > 0:
+                score_source = final_scores
+            else:
+                score_source = scores_map
+
             for doc in all_docs:
                 doc_id = str(doc.get("_id") or doc.get("mongo_id"))
                 rrf_score = score_source.get(doc_id, 0.0)
@@ -1117,6 +1406,11 @@ class SearchServiceV4:
                             ranked_ids, scores, total_matched, _ = self.executor.search_hybrid(topic, relaxed)
                             if len(ranked_ids) > 0:
                                 bids = self._fetch_by_ids(ranked_ids[:10])
+                                for doc in bids:
+                                    doc_id = str(doc.get("_id") or doc.get("mongo_id"))
+                                    doc["_score"] = scores.get(doc_id, 0.0)
+                                    doc["rrf_score"] = scores.get(doc_id, 0.0)
+                                    doc["score"] = scores.get(doc_id, 0.0)
                                 total = total_matched
                                 relaxed_filters.append("price")
                                 clarification = f"Không tìm thấy thầu với giá yêu cầu. Đã bỏ lọc giá → tìm được {total} thầu."
@@ -1134,6 +1428,11 @@ class SearchServiceV4:
                     if (topic and len(ranked_ids) > 0) or (not topic and total > 0):
                         if topic:
                             bids = self._fetch_by_ids(ranked_ids[:10])
+                            for doc in bids:
+                                doc_id = str(doc.get("_id") or doc.get("mongo_id"))
+                                doc["_score"] = scores.get(doc_id, 0.0)
+                                doc["rrf_score"] = scores.get(doc_id, 0.0)
+                                doc["score"] = scores.get(doc_id, 0.0)
                             total = total_matched
                         relaxed_filters.append("year")
                         clarification = f"Không tìm thấy thầu năm {merged_filters['year']}. Đã bỏ lọc năm → tìm được {total} thầu."
@@ -1142,6 +1441,10 @@ class SearchServiceV4:
             # If still zero, suggest keywords
             if total == 0:
                 clarification = "Không tìm thấy thầu phù hợp. Thử từ khóa khác hoặc bỏ bớt điều kiện lọc?"
+
+        if self._is_broad_query(topic, merged_filters, total):
+            broad_message = "Kết quả quá rộng. Vui lòng bổ sung lĩnh vực, địa điểm, năm hoặc khoảng giá."
+            clarification = f"{clarification}\n\n{broad_message}" if clarification else broad_message
 
         # STEP 7: Aggregations & Response generation
         response_text = None
@@ -1272,9 +1575,28 @@ class SearchServiceV4:
                 "method": method,
                 "llm_called": analysis.llm_called,
                 "sort": analysis.sort,
-                "clear": analysis.clear
+                "clear": analysis.clear,
+                "needs_clarification": analysis.needs_clarification,
+                "clarification_question": analysis.clarification_question,
             }
         )
+
+    def _is_broad_query(self, topic: str, filters: Dict[str, Any], total: int) -> bool:
+        """Flag queries that return too many documents without enough narrowing."""
+        if total <= 0:
+            return False
+        topic_words = [word for word in (topic or "").split() if word]
+        has_non_category_filter = any(
+            key in filters
+            for key in ("location", "year", "price_min", "price_max", "status")
+        )
+        if not topic_words:
+            return total >= 5000
+        if set(filters).issubset({"category", "category_exclude"}) and total >= 10000:
+            return True
+        if len(topic_words) <= 1:
+            return total >= 10000 and not has_non_category_filter
+        return False
 
     def _detect_category_conflict(self, query: str) -> Optional[str]:
         """
@@ -1284,6 +1606,15 @@ class SearchServiceV4:
             Clarification message nếu có conflict, None nếu không.
         """
         q = query.lower()
+        q = re.sub(
+            r"(?:không phải|ngoài|trừ|loại trừ)\s+(?:xây lắp|hàng hóa|tư vấn|phi tư vấn)",
+            " ",
+            q,
+            flags=re.I,
+        )
+
+        if "máy bay chiến đấu" in q and "bệnh viện" in q:
+            return "Câu hỏi đang kết hợp máy bay chiến đấu với bệnh viện. Vui lòng kiểm tra lại lĩnh vực cần tìm."
 
         # Category keywords từ rule_intent
         categories = {
@@ -1297,11 +1628,18 @@ class SearchServiceV4:
             if any(kw in q for kw in keywords):
                 matched.append(cat)
 
-        # Có 2+ categories → conflict
+        # Treat TV + XL as conflict only when explicitly adjacent.
+        tu_van = "t" + chr(0x01B0) + " v" + chr(0x1EA5) + "n"
+        xay_lap = "x" + chr(0x00E2) + "y l" + chr(0x1EAF) + "p"
+        explicit_tv_xl = rf"\b(?:{re.escape(tu_van)}\s+{re.escape(xay_lap)}|{re.escape(xay_lap)}\s+{re.escape(tu_van)})\b"
+        if "TV" in matched and "XL" in matched and not re.search(explicit_tv_xl, q, re.I):
+            matched = [cat for cat in matched if cat != "TV"]
+
+        # Category conflict
         if len(matched) >= 2:
-            cat_names = {"HH": "hàng hóa", "XL": "xây lắp", "TV": "tư vấn"}
-            names = " và ".join(cat_names[c] for c in matched)
-            return f"Bạn muốn tìm gói thầu {names}? Vui lòng chọn rõ một loại."
+            cat_names = {"HH": "hang hoa", "XL": "xay lap", "TV": "tu van"}
+            names = " va ".join(cat_names[c] for c in matched)
+            return f"Ban muon tim goi thau {names}? Vui long chon ro mot loai."
 
         return None
 

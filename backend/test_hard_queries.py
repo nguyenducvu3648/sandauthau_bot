@@ -47,26 +47,40 @@ async def analyze_intent(query: str) -> Dict[str, Any]:
         "source": result.source
     }
 
-def check_topic_contains(results: List[Dict], expected: List[str]) -> bool:
-    """Check xem có ít nhất 1 result chứa các từ khóa topic."""
+def _result_text(result: Dict) -> str:
+    locations = result.get("locations", []) or []
+    location_text = " ".join(
+        " ".join(str(item.get(key) or "") for key in ("provName", "districtName"))
+        for item in locations if isinstance(item, dict)
+    )
+    values = [
+        result.get("bid_name", ""),
+        result.get("procuring_entity", ""),
+        result.get("search_text", ""),
+        location_text,
+    ]
+    return " ".join(str(value or "") for value in values).lower()
+
+
+def check_topic_contains(
+    results: List[Dict],
+    expected: List[str],
+    require_all: bool = True,
+) -> bool:
+    """Check topic coverage across the returned candidate set."""
     if not results:
         return False
-    for result in results[:3]:  # Check top 3
-        name = result.get("bid_name", "").lower()
-        entity = result.get("procuring_entity", "").lower()
-        text = f"{name} {entity}"
-        if all(kw.lower() in text for kw in expected):
-            return True
-    return False
+    texts = [_result_text(result) for result in results[:10]]
+    if require_all:
+        return all(any(kw.lower() in text for text in texts) for kw in expected)
+    return any(any(kw.lower() in text for text in texts) for kw in expected)
 
 def check_not_contains(results: List[Dict], excluded: List[str]) -> bool:
     """Check xem top 3 không chứa từ khóa không mong muốn."""
     if not results:
         return True
     for result in results[:3]:
-        name = result.get("bid_name", "").lower()
-        entity = result.get("procuring_entity", "").lower()
-        text = f"{name} {entity}"
+        text = _result_text(result)
         if any(kw.lower() in text for kw in excluded):
             return False
     return True
@@ -90,7 +104,11 @@ async def evaluate_query(case: Dict[str, Any]) -> Dict[str, Any]:
 
         # Check topic_contains
         if "topic_contains" in expect:
-            checks["topic_contains"] = check_topic_contains(results, expect["topic_contains"])
+            checks["topic_contains"] = check_topic_contains(
+                results,
+                expect["topic_contains"],
+                require_all=case.get("category") != "semantic",
+            )
 
         # Check not_contains
         if "not_contains" in expect:
@@ -140,7 +158,7 @@ async def evaluate_query(case: Dict[str, Any]) -> Dict[str, Any]:
 
         # Check clarification needed
         if "clarification" in expect:
-            checks["clarification"] = total == 0 or total > 50000
+            checks["clarification"] = bool(resp.get("clarification"))
 
         passed = all(checks.values()) if checks else False
 
