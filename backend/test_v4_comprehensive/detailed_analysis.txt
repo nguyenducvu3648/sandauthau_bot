@@ -1,0 +1,77 @@
+================================================================================
+TIMING BOTTLENECK ANALYSIS
+================================================================================
+
+FASTPATH:
+  avg=1ms | p50=0ms | p95=1ms | max=18ms
+
+LLM_ANALYSIS:
+  avg=1392ms | p50=1ms | p95=4019ms | max=4030ms
+  -> 20 cases > 1000ms (avg LLM time)
+
+SEARCH:
+  avg=174ms | p50=121ms | p95=503ms | max=1275ms
+
+RERANK:
+  avg=19ms | p50=15ms | p95=72ms | max=76ms
+
+FETCH_FINAL:
+  avg=18ms | p50=14ms | p95=46ms | max=154ms
+
+================================================================================
+FAILURE ANALYSIS BY FIELD
+================================================================================
+
+Khong co fail nao duoc ghi nhan trong validations!
+Kiem tra lai format cua validator.
+
+================================================================================
+SLOWEST 10 CASES
+================================================================================
+
+1. Case #41: 122711ms total
+   Query: xây dựng và sửa chữa đường
+   Breakdown: llm=0ms | search=261ms | rerank=20ms
+
+2. Case #4: 114960ms total
+   Query: thiết bị y tế Bắc Giang Bắc Ninh
+   Breakdown: llm=0ms | search=257ms | rerank=72ms
+
+3. Case #15: 91544ms total
+   Query: từ 2 tỷ đến 10 tỷ
+   Breakdown: llm=0ms | search=21ms | rerank=0ms
+
+4. Case #25: 37214ms total
+   Query: có bao nhiêu gói thầu xây dựng
+   Breakdown: llm=4030ms | search=454ms | rerank=22ms
+
+5. Case #40: 37172ms total
+   Query: mua sắm máy tính không phải laptop
+   Breakdown: llm=4018ms | search=342ms | rerank=15ms
+
+6. Case #42: 36919ms total
+   Query: thiết bị PCCC
+   Breakdown: llm=4015ms | search=27ms | rerank=9ms
+
+7. Case #23: 36886ms total
+   Query: không phải Hà Nội
+   Breakdown: llm=4010ms | search=194ms | rerank=28ms
+
+8. Case #44: 36849ms total
+   Query: cung cấp trang thiết bị cho bệnh viện đa khoa khu vực
+   Breakdown: llm=4020ms | search=147ms | rerank=10ms
+
+9. Case #47: 36840ms total
+   Query: sửa chữa cầu
+   Breakdown: llm=4009ms | search=149ms | rerank=16ms
+
+10. Case #49: 36837ms total
+   Query: vật liệu xây dựng xi măng
+   Breakdown: llm=4014ms | search=144ms | rerank=14ms
+
+================================================================================
+SUMMARY
+================================================================================
+Total cases: 51
+Total failures across all fields: 0
+Pass rate: 26/51 = 51.0%

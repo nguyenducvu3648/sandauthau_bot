@@ -1,25 +1,25 @@
 === TEST REPORT ===
 
 Total: 51
-Pass: 24 (47.1%)
-Fail: 27 (52.9%)
+Pass: 23 (45.1%)
+Fail: 28 (54.9%)
 
 === FIELD ACCURACY ===
 clarification_question: 0/1 (0.0%)
 compare_entities: 0/1 (0.0%)
-fast_path: 0/2 (0.0%)
+fast_path: 1/2 (50.0%)
 filters: 7/20 (35.0%)
 focus_rank: 0/1 (0.0%)
-method: 4/6 (66.7%)
+method: 2/7 (28.6%)
 needs_clarification: 0/1 (0.0%)
 no_new_search: 0/2 (0.0%)
 no_silent_relaxation: 0/1 (0.0%)
 output_mode: 3/3 (100.0%)
-scope: 4/4 (100.0%)
-sort: 0/1 (0.0%)
-topic: 23/28 (82.1%)
+scope: 2/4 (50.0%)
+sort: 1/2 (50.0%)
+topic: 20/28 (71.4%)
 total: 0/1 (0.0%)
 
 === LATENCY ===
-p50: 2387 ms
-p95: 5571 ms
+p50: 2135 ms
+p95: 6146 ms
