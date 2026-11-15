@@ -74,3 +74,7 @@ class SearchResponse(BaseModel):
         None,
         description="Timing breakdown (search, rerank, branch_info)",
     )
+    numeric: Optional[Dict[str, Any]] = Field(
+        None,
+        description="Numeric grounding contract: precision, relation, scope and unapplied conditions",
+    )

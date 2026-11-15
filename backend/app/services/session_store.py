@@ -43,6 +43,8 @@ class SessionStore:
             "focus_id": None,   # gói đang bàn tới -> "gói đó"
             "offset": 0,        # vị trí phân trang trong ranked_ids
             "total_matched": 0,
+            "last_answer_facts": {},
+            "last_reference_facts": {},
             "history": [],      # [{"role": "user"|"assistant", "content": str}]
         }
 

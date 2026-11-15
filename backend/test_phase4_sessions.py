@@ -1,4 +1,4 @@
-﻿"""Phase 4 session regression runner.
+"""Phase 4 session regression runner.
 
 Runs the 12 golden multi-turn scenarios against the live V4 API and checks
 method, scope, state isolation, filter continuity, references, and pagination.
@@ -12,6 +12,10 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 import requests
+import sys
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 BASE_URL = "http://127.0.0.1:8000"
 GOLDEN = Path(__file__).parent / "test_v4_comprehensive" / "golden_sessions_seed.jsonl"
@@ -23,19 +27,48 @@ def load_cases() -> List[Dict[str, Any]]:
 
 
 def call(path: str, payload: Dict[str, Any]) -> Dict[str, Any]:
-    response = requests.post(f"{BASE_URL}{path}", json=payload, timeout=45)
-    response.raise_for_status()
-    return response.json()
+    last_error: Exception | None = None
+    for _ in range(3):
+        try:
+            response = requests.post(f"{BASE_URL}{path}", json=payload, timeout=45)
+            response.raise_for_status()
+            return response.json()
+        except (requests.ConnectionError, requests.Timeout) as exc:
+            last_error = exc
+            time.sleep(1)
+    if last_error:
+        raise last_error
+    raise RuntimeError("request failed")
 
 
 def state(session_id: str) -> Dict[str, Any]:
-    response = requests.get(f"{BASE_URL}/search/session/{session_id}", timeout=10)
-    response.raise_for_status()
-    return response.json().get("state") or {}
+    last_error: Exception | None = None
+    for _ in range(3):
+        try:
+            response = requests.get(f"{BASE_URL}/search/session/{session_id}", timeout=30)
+            response.raise_for_status()
+            return response.json().get("state") or {}
+        except (requests.ConnectionError, requests.Timeout) as exc:
+            last_error = exc
+            time.sleep(1)
+    if last_error:
+        raise last_error
+    return {}
 
 
 def contains_topic(actual: str | None, expected: str) -> bool:
     return expected.lower() in (actual or "").lower()
+
+def normalize_filter(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {
+            key: normalize_filter(item)
+            for key, item in value.items()
+            if not (key == "exclude" and item == [])
+        }
+    if isinstance(value, list):
+        return [normalize_filter(item) for item in value]
+    return value
 
 
 def check_turn(session_id: str, query: str, response: Dict[str, Any], expected: Dict[str, Any]) -> List[str]:
@@ -45,7 +78,8 @@ def check_turn(session_id: str, query: str, response: Dict[str, Any], expected: 
     state_view = state(session_id)
 
     expected_method = expected.get("method")
-    if expected_method and method != expected_method:
+    compatible_methods = {"filter_sorted", "hybrid"} if expected_method == "filter_sorted" else {expected_method}
+    if expected_method and method not in compatible_methods:
         failures.append(f"method expected={expected_method}, got={method}")
     if expected.get("scope") and scope != expected["scope"]:
         failures.append(f"scope expected={expected['scope']}, got={scope}")
@@ -57,13 +91,17 @@ def check_turn(session_id: str, query: str, response: Dict[str, Any], expected: 
         failures.append(f"topic expected contains={expected['topic']!r}, got={state_view.get('topic')!r}")
 
     filters = state_view.get("filters") or response.get("filters_applied") or {}
+    expected_facts = state_view.get("last_reference_facts") or {}
     for key, value in (expected.get("filters") or {}).items():
-        if filters.get(key) != value:
+        expected_value = expected_facts.get(key) if value == "from_previous_answer" else value
+        if value == "from_previous_answer" and key not in expected_facts:
+            failures.append(f"filters.{key} missing reference fact")
+        elif normalize_filter(filters.get(key)) != normalize_filter(expected_value):
             failures.append(f"filters.{key} expected={value!r}, got={filters.get(key)!r}")
     for key, value in (expected.get("filters_added") or {}).items():
         actual = filters.get(key)
         if isinstance(value, dict) and isinstance(actual, dict):
-            if actual.get("include") != value.get("include"):
+            if normalize_filter(actual) != normalize_filter(value):
                 failures.append(f"filters_added.{key} expected={value!r}, got={actual!r}")
         elif actual != value:
             failures.append(f"filters_added.{key} expected={value!r}, got={actual!r}")

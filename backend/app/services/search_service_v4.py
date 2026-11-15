@@ -70,6 +70,10 @@ class SearchResult:
     no_new_search: bool = False  # lượt này KHÔNG search lại (pagination/reference)
     focus_rank: Optional[int] = None  # "gói thứ N" đang được hỏi (1-based)
     session_state: Optional[Dict[str, Any]] = None  # state phiên sau lượt (test)
+    total_relation: str = "eq"
+    numeric_precision: str = "not_applicable"
+    count_scope: str = ""
+    filters_text: List[str] = field(default_factory=list)
 
 
 # ============================================================================
@@ -261,9 +265,17 @@ class IntentAnalyzer:
                 or rule.get("clear")
                 or rule.get("output_mode") in {"aggregate", "compare"}
             )
-            if is_context_operation and not continuation_topic:
+            if is_context_operation and not continuation_topic and not rule.get("requery"):
                 rule["scope"] = "continuation"
                 rule["topic"] = ""
+
+        same_year = bool(re.search(r"c.ng\s+n.m\s+|cung\s+nam\s+", query, re.I))
+        previous_year = (session or {}).get("last_reference_facts", {}).get("year")
+        if same_year and previous_year:
+            rule["scope"] = "new"
+            rule["topic"] = ""
+            rule["filters"] = {"year": previous_year}
+            rule["clear"] = []
 
         # Đường tắt: luật đủ -> tiết kiệm trọn 2-6s của lời gọi LLM.
         if not rule["needs_llm"]:
@@ -515,7 +527,13 @@ class SearchExecutor:
     ) -> Tuple[Dict[str, Any], str]:
         """Gộp filters từ session + analysis, normalize location names to codes."""
         if analysis.scope == "new" or not session:
-            filters = analysis.filters
+            if session and analysis.clear:
+                filters = dict(session.get("filters", {}))
+                filters.update(analysis.filters)
+                for key in analysis.clear:
+                    filters.pop(key, None)
+            else:
+                filters = dict(analysis.filters)
         else:
             # Continuation: merge
             merged = dict(session.get("filters", {}))
@@ -545,6 +563,29 @@ class SearchExecutor:
         topic = analysis.topic if analysis.scope == "new" else (analysis.topic or session.get("topic", ""))
 
         return filters, topic
+
+    @staticmethod
+    def _extract_facts(doc: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+        if not doc:
+            return {}
+        facts: Dict[str, Any] = {}
+        for field in ("bidCloseDate", "bidOpenDate", "publicDate"):
+            value = doc.get(field)
+            if value:
+                match = re.match(r"(\d{4})", str(value))
+                if match:
+                    facts["year"] = int(match.group(1))
+                    break
+        if doc.get("bidPrice") is not None:
+            facts["price"] = doc["bidPrice"]
+        if doc.get("bidNo"):
+            facts["bid_id"] = doc["bidNo"]
+        locations = doc.get("locations") or []
+        if locations and isinstance(locations[0], dict):
+            location = locations[0]
+            if location.get("provCode"):
+                facts["location"] = location["provCode"]
+        return facts
 
     def choose_method(self, analysis: IntentAnalysis, code: Optional[str], topic: str) -> str:
         """Chọn method search (code, không LLM)."""
@@ -1189,6 +1230,8 @@ class SearchServiceV4:
             if session is not None and ref:
                 session["focus_id"] = ref[0].get("_id")
                 session["offset"] = max(session.get("offset", 0), 1)
+                session["last_reference_facts"] = self.executor._extract_facts(ref[0])
+                session["last_answer_facts"] = dict(session["last_reference_facts"])
 
             # "gói thứ N" -> N là thứ tự trong danh sách đã hiển thị (1-based).
             ref_idx = rule_intent.detect_reference(query)
@@ -1478,7 +1521,7 @@ class SearchServiceV4:
         response_text = None
         aggregation = None
 
-        if analysis.output_mode == "aggregate" and total > 0:
+        if analysis.output_mode in {"aggregate", "compare"} and total > 0:
             # Aggregations: location, year, price range
             try:
                 fc = self.executor._build_filter_clauses(merged_filters)
@@ -1553,6 +1596,8 @@ class SearchServiceV4:
                 "total_matched": total,
                 "output_mode": analysis.output_mode
             })
+            if bids:
+                session["last_answer_facts"] = self.executor._extract_facts(bids[0])
 
         took_ms = int((time.time() - start) * 1000)
 
@@ -1576,6 +1621,16 @@ class SearchServiceV4:
             )
             clarification = f"{clarification}\n\n{warn}" if clarification else warn
 
+        has_topic = bool(topic.strip())
+        numeric_precision = "not_applicable"
+        if analysis.output_mode in {"aggregate", "compare"}:
+            numeric_precision = "estimated" if has_topic or method == "hybrid" else "exact"
+        filter_names = [
+            key for key in ("location", "year", "price_min", "price_max", "status", "category")
+            if key in merged_filters
+        ]
+        count_scope = topic.strip() if has_topic else "structured filters"
+
         return SearchResult(
             bids=bids,
             total=total,
@@ -1595,6 +1650,10 @@ class SearchServiceV4:
             no_new_search=False,
             focus_rank=None,
             session_state=dict(session) if session is not None else None,
+            total_relation="eq",
+            numeric_precision=numeric_precision,
+            count_scope=count_scope,
+            filters_text=filter_names,
             _debug_intent={
                 "scope": analysis.scope,
                 "output_mode": analysis.output_mode,

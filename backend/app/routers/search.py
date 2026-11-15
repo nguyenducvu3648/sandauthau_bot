@@ -317,6 +317,72 @@ async def cache_stats():
     """Get cache statistics."""
     return CacheService.get_cache_stats()
 
+def _format_count(value: int) -> str:
+    return f"{int(value):,}".replace(",", ".")
+
+
+def _numeric_contract(result) -> dict:
+    return {
+        "total": result.total,
+        "total_relation": result.total_relation,
+        "precision": result.numeric_precision,
+        "scope": result.count_scope,
+        "filters_text": _describe_filters(result.filters_applied),
+        "unapplied": list(result.unapplied),
+    }
+
+
+def _numeric_fallback(result, query: str) -> str:
+    contract = _numeric_contract(result)
+    filters_text = contract["filters_text"]
+    scope = ", ".join(filters_text) if filters_text else "c?c ?i?u ki?n hi?n t?i"
+    topic = (result._debug_intent or {}).get("topic") or ""
+    if topic:
+        scope = f'{scope}; t? kh?a "{topic}"'
+
+    if result.total == 0:
+        return f"Kh?ng t?m th?y g?i th?u v?i ?i?u ki?n: {scope}."
+    if contract["total_relation"] != "eq":
+        count_text = "H?n 10.000"
+    else:
+        count_text = _format_count(result.total)
+
+    if result.numeric_precision == "estimated":
+        sentence = f"Kho?ng {count_text} g?i th?u ph? h?p ({scope}; ??c t?nh theo t? kh?a)."
+    else:
+        sentence = f"C? {count_text} g?i th?u ph? h?p ({scope})."
+
+    output_mode = (result._debug_intent or {}).get("output_mode")
+    if output_mode == "aggregate" and ("top" in query.lower() or "theo" in query.lower()):
+        buckets = (result.aggregation or {}).get("by_location", {})
+        if buckets:
+            rows = " | ".join(f"{name}: {_format_count(value)}" for name, value in list(buckets.items())[:5])
+            sentence += f" Top nh?m: {rows}."
+
+    if result._debug_intent and result._debug_intent.get("output_mode") == "compare":
+        buckets = (result.aggregation or {}).get("by_location", {})
+        requested = (result.filters_applied.get("location") or {}).get("include", [])
+        if requested:
+            from ..services.location_service import LocationService
+            requested_names = [LocationService.get_province_name(code) for code in requested]
+            selected = {
+                name: value
+                for name, value in buckets.items()
+                if any(candidate and (candidate in name or name in candidate) for candidate in requested_names)
+            }
+        else:
+            selected = buckets
+        if len(selected) < 2:
+            sentence = "M?nh ch?a so s?nh ???c v? ch?a c? ?? d? li?u cho c?c nh?m c?n ??i chi?u."
+        else:
+            rows = " | ".join(f"{name}: {_format_count(value)}" for name, value in selected.items())
+            sentence = f"So s?nh s? g?i th?u: {rows}. M?t g?i c? th? c? nhi?u ??a ?i?m, n?n t?ng c?c nh?m c? th? l?n h?n t?ng s? g?i duy nh?t."
+
+    if result.unapplied:
+        sentence += " Ch?a ?p d?ng ???c: " + ", ".join(result.unapplied) + "."
+    return sentence
+
+
 def _describe_filters(filters: dict) -> list[str]:
     """Điều kiện đã áp dụng, dạng chữ cho user đọc (banner 'Đang lọc: ...')."""
     out = []
@@ -358,6 +424,8 @@ def _session_state_view(state: dict | None) -> dict:
         "ranked_count": len(state.get("ranked_ids") or []),
         "ranked_ids": list(state.get("ranked_ids") or [])[:50],
         "output_mode": state.get("output_mode"),
+        "last_answer_facts": state.get("last_answer_facts", {}),
+        "last_reference_facts": state.get("last_reference_facts", {}),
     }
 
 
@@ -417,7 +485,8 @@ async def search_v4(request: AutoSearchRequest):
         fast_path=result.fast_path,
         session_state=_session_state_view(result.session_state),
         clarification=result.clarification,
-        timings=result.timings
+        timings=result.timings,
+        numeric=_numeric_contract(result),
     )
 
 @router.post("/v4/answer")
@@ -463,7 +532,10 @@ async def search_v4_with_answer(request: AutoSearchRequest):
     # Câu tham chiếu hỏi 1 thuộc tính của 1 gói ("gói đó đóng thầu khi nào?")
     # -> ghép câu từ DB, bỏ hẳn lời gọi LLM (7-12s -> ~0ms).
     template = None
-    if result.method == "reference" and len(result.bids) == 1:
+    output_mode = (result._debug_intent or {}).get("output_mode")
+    if output_mode in {"aggregate", "compare"} or result.total == 0:
+        template = _numeric_fallback(result, request.query)
+    if result.method == "reference" and len(result.bids) == 1 and template is None:
         attr = rule_intent.detect_attribute(request.query)
         if attr:
             template = RAGService.answer_attribute(attr, result.bids[0])
@@ -494,6 +566,8 @@ async def search_v4_with_answer(request: AutoSearchRequest):
             "unapplied": result.unapplied,
             "intent_source": result.intent_source,
             "filters_applied": _describe_filters(result.filters_applied),
+            "numeric": _numeric_contract(result),
+            "aggregation": result.aggregation,
         }
 
         # Thêm analysis fields cho test harness (spec Agent_Test_Request_V4_Sessions.md mục 3.3)

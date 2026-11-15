@@ -71,6 +71,8 @@ _FUNCTIONAL = re.compile(r'\b(?:gói\s+thầu|tìm(?:\s+kiếm)?|cho\s+(?:tôi|m
 # Tham chiếu tới gói đã nói
 _REF_NTH = re.compile(r'gói\s*(?:thứ\s*)?(\d+)\b', re.I)
 _REF_WORDS = re.compile(
+    r"g.i\s+th.\s+nh.t\b"
+    r"|"
     r'(gói (?:đó|này|ấy|vừa rồi|vừa nói|trên|đầu tiên|cuối|cuối cùng)'
     r'|cái (?:đó|này|đầu tiên|đầu|cuối)'
     r'|\bnó\b|\bchúng\b|gói nào trong đó|trong đó'
@@ -316,6 +318,8 @@ def parse(query: str, province_lookup=None) -> Dict[str, Any]:
     else:
         scope = "new"
 
+    requery = bool(re.search(r"t.m\s+l.i|tim\s+lai", query, re.I))
+
     if _AGGREGATE.search(query):
         output_mode = "aggregate"
     elif _COMPARE.search(query):
@@ -351,6 +355,7 @@ def parse(query: str, province_lookup=None) -> Dict[str, Any]:
         "needs_clarification": clarification_question is not None,
         "clarification_question": clarification_question,
         "clear": clear,
+        "requery": requery,
     }
 
 
