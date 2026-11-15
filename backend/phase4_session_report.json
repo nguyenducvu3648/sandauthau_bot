@@ -1,0 +1,526 @@
+{
+  "phase": "4-session-regression",
+  "passed": 24,
+  "total": 37,
+  "pass_rate": 64.86,
+  "sessions": [
+    {
+      "session_id": "s01_pagination",
+      "passed": 2,
+      "total": 3,
+      "results": [
+        {
+          "turn": 1,
+          "query": "gói thầu xây dựng ở Hà Nội",
+          "passed": false,
+          "failures": [
+            "method expected=filter_sorted, got=hybrid"
+          ],
+          "method": "hybrid",
+          "scope": "new",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 225.3
+        },
+        {
+          "turn": 2,
+          "query": "5 gói tiếp theo",
+          "passed": true,
+          "failures": [],
+          "method": "pagination",
+          "scope": "continuation",
+          "no_new_search": true,
+          "focus_rank": null,
+          "elapsed_ms": 26.6
+        },
+        {
+          "turn": 3,
+          "query": "thêm 10 gói nữa",
+          "passed": true,
+          "failures": [],
+          "method": "pagination",
+          "scope": "continuation",
+          "no_new_search": true,
+          "focus_rank": null,
+          "elapsed_ms": 53.4
+        }
+      ]
+    },
+    {
+      "session_id": "s02_reference_focus",
+      "passed": 3,
+      "total": 4,
+      "results": [
+        {
+          "turn": 1,
+          "query": "gói thầu thiết bị y tế trên 10 tỷ",
+          "passed": false,
+          "failures": [
+            "method expected=filter_sorted, got=hybrid"
+          ],
+          "method": "hybrid",
+          "scope": "new",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 127.8
+        },
+        {
+          "turn": 2,
+          "query": "gói đầu tiên tên gì",
+          "passed": true,
+          "failures": [],
+          "method": "reference",
+          "scope": "continuation",
+          "no_new_search": true,
+          "focus_rank": 1,
+          "elapsed_ms": 9.0
+        },
+        {
+          "turn": 3,
+          "query": "gói đó đóng thầu khi nào",
+          "passed": true,
+          "failures": [],
+          "method": "reference",
+          "scope": "continuation",
+          "no_new_search": true,
+          "focus_rank": 1,
+          "elapsed_ms": 49.5
+        },
+        {
+          "turn": 4,
+          "query": "địa điểm ở đâu",
+          "passed": true,
+          "failures": [],
+          "method": "reference",
+          "scope": "continuation",
+          "no_new_search": true,
+          "focus_rank": null,
+          "elapsed_ms": 25.2
+        }
+      ]
+    },
+    {
+      "session_id": "s03_reference_rank",
+      "passed": 2,
+      "total": 3,
+      "results": [
+        {
+          "turn": 1,
+          "query": "gói thầu xây lắp ở Bắc Ninh",
+          "passed": false,
+          "failures": [
+            "method expected=filter_sorted, got=hybrid"
+          ],
+          "method": "hybrid",
+          "scope": "new",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 94.6
+        },
+        {
+          "turn": 2,
+          "query": "gói thứ 3 giá bao nhiêu",
+          "passed": true,
+          "failures": [],
+          "method": "reference",
+          "scope": "continuation",
+          "no_new_search": true,
+          "focus_rank": 3,
+          "elapsed_ms": 35.6
+        },
+        {
+          "turn": 3,
+          "query": "gói thứ 5 của cơ quan nào",
+          "passed": true,
+          "failures": [],
+          "method": "reference",
+          "scope": "continuation",
+          "no_new_search": true,
+          "focus_rank": 5,
+          "elapsed_ms": 40.0
+        }
+      ]
+    },
+    {
+      "session_id": "s04_filter_merge",
+      "passed": 3,
+      "total": 3,
+      "results": [
+        {
+          "turn": 1,
+          "query": "gói thầu xây dựng",
+          "passed": true,
+          "failures": [],
+          "method": "hybrid",
+          "scope": "new",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 1012.7
+        },
+        {
+          "turn": 2,
+          "query": "thêm điều kiện ở Hà Nội",
+          "passed": true,
+          "failures": [],
+          "method": "hybrid",
+          "scope": "continuation",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 218.8
+        },
+        {
+          "turn": 3,
+          "query": "và dưới 5 tỷ",
+          "passed": true,
+          "failures": [],
+          "method": "hybrid",
+          "scope": "continuation",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 174.1
+        }
+      ]
+    },
+    {
+      "session_id": "s05_filter_overwrite",
+      "passed": 0,
+      "total": 3,
+      "results": [
+        {
+          "turn": 1,
+          "query": "gói thầu ở Hà Nội dưới 5 tỷ",
+          "passed": false,
+          "failures": [
+            "filters.location expected={'include': ['101']}, got={'include': ['101'], 'exclude': []}"
+          ],
+          "method": "filter_only",
+          "scope": "new",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 46.4
+        },
+        {
+          "turn": 2,
+          "query": "đổi thành Hải Phòng",
+          "passed": false,
+          "failures": [
+            "filters.location expected={'include': ['103']}, got={'include': ['103'], 'exclude': []}"
+          ],
+          "method": "filter_only",
+          "scope": "continuation",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 46.3
+        },
+        {
+          "turn": 3,
+          "query": "thay 10 tỷ",
+          "passed": false,
+          "failures": [
+            "filters.location expected={'include': ['103']}, got={'include': ['103'], 'exclude': []}"
+          ],
+          "method": "filter_only",
+          "scope": "continuation",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 47.8
+        }
+      ]
+    },
+    {
+      "session_id": "s06_filter_clear",
+      "passed": 0,
+      "total": 3,
+      "results": [
+        {
+          "turn": 1,
+          "query": "gói thầu xây dựng ở Hà Nội năm 2024 dưới 10 tỷ",
+          "passed": false,
+          "failures": [
+            "filters.location expected={'include': ['101']}, got={'include': ['101'], 'exclude': []}"
+          ],
+          "method": "hybrid",
+          "scope": "new",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 141.6
+        },
+        {
+          "turn": 2,
+          "query": "bỏ điều kiện năm",
+          "passed": false,
+          "failures": [
+            "filters.location expected={'include': ['101']}, got={'include': ['101'], 'exclude': []}"
+          ],
+          "method": "hybrid",
+          "scope": "continuation",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 174.1
+        },
+        {
+          "turn": 3,
+          "query": "tìm lại không giới hạn giá",
+          "passed": false,
+          "failures": [
+            "scope expected=new, got=continuation",
+            "filters.location expected={'include': ['101']}, got={'include': ['101'], 'exclude': []}"
+          ],
+          "method": "hybrid",
+          "scope": "continuation",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 220.7
+        }
+      ]
+    },
+    {
+      "session_id": "s07_scope_new_vs_continuation",
+      "passed": 3,
+      "total": 3,
+      "results": [
+        {
+          "turn": 1,
+          "query": "gói thầu y tế ở Hà Nội",
+          "passed": true,
+          "failures": [],
+          "method": "hybrid",
+          "scope": "new",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 111.7
+        },
+        {
+          "turn": 2,
+          "query": "thêm Hải Phòng",
+          "passed": true,
+          "failures": [],
+          "method": "hybrid",
+          "scope": "continuation",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 95.8
+        },
+        {
+          "turn": 3,
+          "query": "gói thầu giáo dục",
+          "passed": true,
+          "failures": [],
+          "method": "hybrid",
+          "scope": "new",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 395.1
+        }
+      ]
+    },
+    {
+      "session_id": "s08_mixed_reference_filter",
+      "passed": 1,
+      "total": 3,
+      "results": [
+        {
+          "turn": 1,
+          "query": "gói thầu xây dựng ở Hà Nội",
+          "passed": false,
+          "failures": [
+            "method expected=filter_sorted, got=hybrid"
+          ],
+          "method": "hybrid",
+          "scope": "new",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 217.6
+        },
+        {
+          "turn": 2,
+          "query": "gói thứ 2 thuộc năm nào",
+          "passed": true,
+          "failures": [],
+          "method": "reference",
+          "scope": "continuation",
+          "no_new_search": true,
+          "focus_rank": 2,
+          "elapsed_ms": 24.5
+        },
+        {
+          "turn": 3,
+          "query": "các gói cùng năm đó",
+          "passed": false,
+          "failures": [
+            "filters.year expected='from_previous_answer', got=None"
+          ],
+          "method": "hybrid",
+          "scope": "new",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 180.0
+        }
+      ]
+    },
+    {
+      "session_id": "s09_cascade_context",
+      "passed": 4,
+      "total": 5,
+      "results": [
+        {
+          "turn": 1,
+          "query": "gói thầu xây dựng trường học",
+          "passed": true,
+          "failures": [],
+          "method": "hybrid",
+          "scope": "new",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 675.7
+        },
+        {
+          "turn": 2,
+          "query": "ở Hà Nội",
+          "passed": true,
+          "failures": [],
+          "method": "hybrid",
+          "scope": "continuation",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 223.1
+        },
+        {
+          "turn": 3,
+          "query": "dưới 20 tỷ",
+          "passed": true,
+          "failures": [],
+          "method": "hybrid",
+          "scope": "continuation",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 341.2
+        },
+        {
+          "turn": 4,
+          "query": "năm 2024",
+          "passed": true,
+          "failures": [],
+          "method": "hybrid",
+          "scope": "continuation",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 189.2
+        },
+        {
+          "turn": 5,
+          "query": "gói thứ nhất đóng thầu khi nào",
+          "passed": false,
+          "failures": [
+            "method expected=reference, got=hybrid"
+          ],
+          "method": "hybrid",
+          "scope": "new",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 1381.3
+        }
+      ]
+    },
+    {
+      "session_id": "s10_ambiguous_continuation",
+      "passed": 2,
+      "total": 2,
+      "results": [
+        {
+          "turn": 1,
+          "query": "gói thầu thiết bị y tế",
+          "passed": true,
+          "failures": [],
+          "method": "hybrid",
+          "scope": "new",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 279.2
+        },
+        {
+          "turn": 2,
+          "query": "Hà Nội",
+          "passed": true,
+          "failures": [],
+          "method": "hybrid",
+          "scope": "continuation",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 130.1
+        }
+      ]
+    },
+    {
+      "session_id": "s11_cross_output_mode",
+      "passed": 3,
+      "total": 3,
+      "results": [
+        {
+          "turn": 1,
+          "query": "gói thầu xây dựng ở Hà Nội",
+          "passed": true,
+          "failures": [],
+          "method": "hybrid",
+          "scope": "new",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 237.8
+        },
+        {
+          "turn": 2,
+          "query": "có bao nhiêu gói",
+          "passed": true,
+          "failures": [],
+          "method": "hybrid",
+          "scope": "continuation",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 257.9
+        },
+        {
+          "turn": 3,
+          "query": "cho tôi xem danh sách",
+          "passed": true,
+          "failures": [],
+          "method": "hybrid",
+          "scope": "new",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 135.1
+        }
+      ]
+    },
+    {
+      "session_id": "s12_isolation_check",
+      "passed": 1,
+      "total": 2,
+      "results": [
+        {
+          "turn": 1,
+          "query": "gói thầu xây dựng ở Hà Nội",
+          "passed": false,
+          "failures": [
+            "filters.location expected={'include': ['101']}, got={'include': ['101'], 'exclude': []}"
+          ],
+          "method": "hybrid",
+          "scope": "new",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 238.4
+        },
+        {
+          "turn": 3,
+          "query": "gói thầu y tế",
+          "passed": true,
+          "failures": [],
+          "method": "hybrid",
+          "scope": "new",
+          "no_new_search": false,
+          "focus_rank": null,
+          "elapsed_ms": 235.7
+        }
+      ]
+    }
+  ]
+}

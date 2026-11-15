@@ -249,6 +249,22 @@ class IntentAnalyzer:
 
         rule = rule_intent.parse(query, self.location._load_provinces())
 
+        if session and (session.get("topic") or session.get("filters")):
+            continuation_topic = re.sub(
+                r"\b(thêm|xem thêm|đổi thành|thay|bỏ điều kiện|tìm lại|lại|không giới hạn|và|hoặc|điều kiện|năm|giá|gói|thầu)\b",
+                " ",
+                rule.get("topic") or "",
+                flags=re.I,
+            ).strip()
+            is_context_operation = bool(
+                rule.get("filters")
+                or rule.get("clear")
+                or rule.get("output_mode") in {"aggregate", "compare"}
+            )
+            if is_context_operation and not continuation_topic:
+                rule["scope"] = "continuation"
+                rule["topic"] = ""
+
         # Đường tắt: luật đủ -> tiết kiệm trọn 2-6s của lời gọi LLM.
         if not rule["needs_llm"]:
             return self._from_rule(rule, "rule", start)
@@ -1170,6 +1186,10 @@ class SearchServiceV4:
         if ref is not None:
             timings["reference"] = (time.time() - t2) * 1000
             logger.info(f"[V4] Reference: {len(ref)} doc, {timings['reference']:.0f}ms")
+            if session is not None and ref:
+                session["focus_id"] = ref[0].get("_id")
+                session["offset"] = max(session.get("offset", 0), 1)
+
             # "gói thứ N" -> N là thứ tự trong danh sách đã hiển thị (1-based).
             ref_idx = rule_intent.detect_reference(query)
             ref_rank = None
@@ -1663,6 +1683,8 @@ class SearchServiceV4:
             return None
 
         idx = rule_intent.detect_reference(query)
+        if idx is None and session.get("focus_id") and rule_intent.detect_attribute(query):
+            idx = 0
         if idx is None:
             return None
 

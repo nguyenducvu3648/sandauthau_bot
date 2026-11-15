@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 # Giá
 _RANGE = re.compile(r'từ\s+([\d.,]+)\s*(tỷ|triệu)\s+(?:đến|tới|-)\s*([\d.,]+)\s*(tỷ|triệu)', re.I)
-_MAX = re.compile(r'(?:dưới|ít hơn|nhỏ hơn|không quá|tối đa|thấp hơn|<=?)\s*([\d.,]+)\s*(tỷ|triệu)', re.I)
+_MAX = re.compile(r'(?:dưới|ít hơn|nhỏ hơn|không quá|tối đa|thấp hơn|thay|<=?)\s*([\d.,]+)\s*(tỷ|triệu)', re.I)
 _MIN = re.compile(r'(?:trên|hơn|lớn hơn|từ|tối thiểu|cao hơn|>=?)\s*([\d.,]+)\s*(tỷ|triệu)', re.I)
 _YEAR = re.compile(r'năm\s+(\d{4})|\b(20[12]\d)\b')
 
@@ -248,6 +248,12 @@ def parse(query: str, province_lookup=None) -> Dict[str, Any]:
             spans.append(m.span())
             break
 
+    clear = []
+    if re.search(r"bỏ\s+(?:điều kiện\s+)?năm", query, re.I):
+        clear.append("year")
+    if re.search(r"(?:không\s+giới\s+hạn|bỏ\s+(?:điều kiện\s+)?giá)", query, re.I):
+        clear.extend(["price_min", "price_max"])
+
     recognized_negation = bool(cat_exclude)
     district_match = re.search(
         r"(?:không phải|ngoài|trừ|loại trừ)\s+(quận|huyện|thành phố)\s+([^,.;]+)",
@@ -344,7 +350,7 @@ def parse(query: str, province_lookup=None) -> Dict[str, Any]:
         "compare_entities": compare_entities,
         "needs_clarification": clarification_question is not None,
         "clarification_question": clarification_question,
-        "clear": [],
+        "clear": clear,
     }
 
 
