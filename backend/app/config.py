@@ -60,6 +60,8 @@ class Settings(BaseSettings):
     DEEPSEEK_ENDPOINT: str = "https://api.deepseek.com/v1"
     DEEPSEEK_TEMPERATURE: float = 0.1
     DEEPSEEK_MAX_TOKENS: int = 1000
+    RAG_ANSWER_TIMEOUT_SECONDS: float = 8.0
+    RAG_CASUAL_TIMEOUT_SECONDS: float = 8.0
 
     # Claude
     CLAUDE_API_KEY: str = ""

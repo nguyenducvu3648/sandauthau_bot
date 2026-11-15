@@ -1,8 +1,10 @@
 """RAG service - Generate answers from retrieved docs."""
+import asyncio
 import logging
 from datetime import datetime
 from typing import List, Dict, Any, AsyncIterator, Optional
 from .deepseek_client import DeepSeekClient
+from app.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -78,11 +80,15 @@ class RAGService:
         messages.append({"role": "user", "content": query})
 
         try:
-            async for chunk in DeepSeekClient.chat_stream(messages, max_tokens=500):
-                yield chunk
+            async with asyncio.timeout(settings.RAG_CASUAL_TIMEOUT_SECONDS):
+                async for chunk in DeepSeekClient.chat_stream(messages, max_tokens=500):
+                    yield chunk
+        except asyncio.TimeoutError:
+            logger.warning("[RAG] Casual answer timed out")
+            yield "\n\n⚠️ Hệ thống chưa kịp trả lời. Vui lòng thử lại sau."
         except Exception as e:
             logger.error(f"[RAG] Casual stream error: {type(e).__name__}: {e}", exc_info=True)
-            yield f"\n\n⚠️ Lỗi LLM: {str(e)}"
+            yield "\n\n⚠️ Hệ thống tạm thời không thể trả lời câu hỏi này."
 
     @staticmethod
     async def generate_answer(
@@ -127,11 +133,15 @@ class RAGService:
         })
 
         try:
-            async for chunk in DeepSeekClient.chat_stream(messages, max_tokens=1200):
-                yield chunk
+            async with asyncio.timeout(settings.RAG_ANSWER_TIMEOUT_SECONDS):
+                async for chunk in DeepSeekClient.chat_stream(messages, max_tokens=1200):
+                    yield chunk
+        except asyncio.TimeoutError:
+            logger.warning("[RAG] Answer stream timed out")
+            yield "\n\n⚠️ Hệ thống chưa kịp tạo phần tóm tắt. Bạn vẫn có thể xem các gói và nguồn tham khảo bên dưới."
         except Exception as e:
             logger.error(f"[RAG] Stream error: {type(e).__name__}: {e}", exc_info=True)
-            yield f"\n\n⚠️ Lỗi LLM: {str(e)}"
+            yield "\n\n⚠️ Không thể tạo phần tóm tắt lúc này. Các gói và nguồn tham khảo vẫn được giữ lại."
 
     @staticmethod
     def _format_locations(locations: Any) -> str:

@@ -157,7 +157,8 @@ class PaginationHandler:
     """Bước 2 - Phân trang nhanh từ ranked_ids."""
 
     PAGINATION_PATTERNS = [
-        r'^\s*(thêm|xem thêm|tiếp|trang tiếp)\s*(\d+)?\s*(gói|kết quả|nữa)?\s*$',
+        r'^\s*(thêm|xem thêm|tiếp|trang tiếp)\s*(\d+)?\s*(gói|kết quả)?\s*(nữa|tiếp theo)?\s*$',
+        r'^\s*\d+\s*(gói|kết quả)?\s*(tiếp theo|tiếp|nữa)\s*$',
         r'^\s*trang\s+(tiếp theo|sau)\s*$',
         r'^\s*next\s*$'
     ]
