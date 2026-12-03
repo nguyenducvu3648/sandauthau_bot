@@ -6,6 +6,7 @@ Pipeline test với 1000 records mẫu:
 """
 import json
 import logging
+import os
 from pathlib import Path
 from typing import Any
 

@@ -1,4 +1,5 @@
 """Test query Elasticsearch sau khi index."""
+import os
 import urllib3
 from elasticsearch import Elasticsearch
 

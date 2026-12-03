@@ -1,11 +1,12 @@
 """Test ES connection trực tiếp."""
+import os
 from elasticsearch import Elasticsearch
 import warnings
 warnings.filterwarnings('ignore', message='Unverified HTTPS request')
 
 es = Elasticsearch(
     ["https://127.0.0.1:9200"],
-    basic_auth=("elastic", \"\"),
+    basic_auth=("elastic", os.environ["ES_PASSWORD"]),
     verify_certs=False,
     ssl_show_warn=False,
     request_timeout=10

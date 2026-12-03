@@ -1,4 +1,5 @@
 """Test hybrid search (BM25 + Vector + RRF) on 10k index."""
+import os
 import urllib3
 from elasticsearch import Elasticsearch
 from sentence_transformers import SentenceTransformer

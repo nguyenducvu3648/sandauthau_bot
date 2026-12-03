@@ -3,6 +3,7 @@ Pipeline 10k records với checkpoint + resume capability.
 """
 import json
 import logging
+import os
 from pathlib import Path
 from typing import Any
 from datetime import datetime

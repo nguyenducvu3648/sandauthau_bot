@@ -1,6 +1,7 @@
 """Pipeline 526k records với checkpoint + resume."""
 import json
 import logging
+import os
 from pathlib import Path
 from typing import Any
 from datetime import datetime

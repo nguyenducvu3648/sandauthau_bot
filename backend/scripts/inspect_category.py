@@ -4,6 +4,7 @@ Kiểm tra xem field category có tồn tại không, định dạng như thế 
 """
 import sys
 import io
+import os
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
 from elasticsearch import Elasticsearch
@@ -13,7 +14,7 @@ from collections import Counter
 def inspect_category():
     es = Elasticsearch(
         ['https://localhost:9200'],
-        basic_auth=('elastic', \"\"),
+        basic_auth=('elastic', os.environ["ES_PASSWORD"]),
         verify_certs=False
     )
     index_name = 'dauthaus_prod_526k_v2'

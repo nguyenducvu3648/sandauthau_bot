@@ -1,4 +1,5 @@
 """Test queries tren 10k dataset."""
+import os
 import sys
 import urllib3
 from elasticsearch import Elasticsearch

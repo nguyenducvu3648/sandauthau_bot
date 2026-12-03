@@ -1,6 +1,7 @@
 """Check investField as category substitute."""
 import sys
 import io
+import os
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
 from elasticsearch import Elasticsearch
@@ -8,7 +9,7 @@ from collections import Counter
 
 es = Elasticsearch(
     ['https://localhost:9200'],
-    basic_auth=('elastic', \"\"),
+    basic_auth=('elastic', os.environ["ES_PASSWORD"]),
     verify_certs=False
 )
 

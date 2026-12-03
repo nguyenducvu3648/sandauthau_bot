@@ -1,4 +1,5 @@
 """ETL pipeline configuration."""
+import os
 from pathlib import Path
 
 # Paths

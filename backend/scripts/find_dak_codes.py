@@ -1,4 +1,5 @@
 """Find Dak Lak/Dak Nong province codes from nested locations."""
+import os
 import sys, io
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
@@ -9,7 +10,7 @@ warnings.filterwarnings('ignore')
 
 es = Elasticsearch(
     ['https://localhost:9200'],
-    basic_auth=('elastic', \"\"),
+    basic_auth=('elastic', os.environ["ES_PASSWORD"]),
     verify_certs=False
 )
 
