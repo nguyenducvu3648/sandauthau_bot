@@ -1094,11 +1094,12 @@ class SearchServiceV4:
     """Service chính V4 - orchestrate 8 bước."""
 
     def __init__(self):
-        # Setup Elasticsearch with verify_certs=False
+        # Setup Elasticsearch
         self.es = Elasticsearch(
             [settings.ELASTICSEARCH_URL],
             basic_auth=(settings.ELASTICSEARCH_USER, settings.ELASTICSEARCH_PASSWORD),
-            verify_certs=False,
+            verify_certs=settings.ELASTICSEARCH_VERIFY_CERTS,
+            ca_certs=settings.ELASTICSEARCH_CA_CERT or None,
             ssl_show_warn=False
         )
 

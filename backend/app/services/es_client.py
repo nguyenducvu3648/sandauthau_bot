@@ -21,6 +21,7 @@ class ESClient:
                 [settings.ES_URL],
                 basic_auth=(settings.ES_USER, settings.ES_PASSWORD),
                 verify_certs=settings.ES_VERIFY_CERTS,
+                ca_certs=settings.ES_CA_CERT or None,
                 ssl_show_warn=False,
                 request_timeout=60,  # Tăng lên 60s
                 max_retries=3,

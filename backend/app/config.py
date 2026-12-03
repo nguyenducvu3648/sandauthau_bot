@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     ES_PASSWORD: str = ""
     ES_INDEX: str = "dauthaus_prod_526k_v2"
     ES_VERIFY_CERTS: bool = False
+    ES_CA_CERT: str = ""
 
     # Elasticsearch - New system (added from P1)
     ELASTICSEARCH_URL: str = "https://localhost:9200"
@@ -24,6 +25,7 @@ class Settings(BaseSettings):
     ELASTICSEARCH_PASSWORD: str = ""
     ELASTICSEARCH_INDEX: str = "dauthaus_prod_526k_v2"
     ELASTICSEARCH_VERIFY_CERTS: bool = False
+    ELASTICSEARCH_CA_CERT: str = ""
 
     # Embedding
     MODEL_NAME: str = "paraphrase-multilingual-MiniLM-L12-v2"
