@@ -37,6 +37,8 @@ The certificate files are ignored by Git and remain on the VPS.
 
 Snapshot files are uploaded to `./snapshots` on the VPS and mounted into Elasticsearch. Elasticsearch needs write access to create repository verification files.
 
+The index also requires `deploy/es-config/synonyms.txt`. Copy the matching file from the local Elasticsearch installation to this VPS path before restoring the snapshot.
+
 ## Runtime environment
 
 Create `backend/.env` on the VPS and set at least `ES_PASSWORD`, `DEEPSEEK_API_KEY`, `ES_INDEX`, `MODEL_NAME`, and `EMBEDDING_DIM`. Use `chmod 600 backend/.env`.

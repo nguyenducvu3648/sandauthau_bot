@@ -23,6 +23,7 @@ htmlcov/
 !.env.example
 !.env.*.example
 /deploy/certs/
+/deploy/es-config/
 /snapshots/
 
 # IDE

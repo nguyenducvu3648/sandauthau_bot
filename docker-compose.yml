@@ -16,6 +16,7 @@ services:
     volumes:
       - elasticsearch_data:/usr/share/elasticsearch/data
       - ./deploy/certs:/usr/share/elasticsearch/config/certs:ro
+      - ./deploy/es-config/synonyms.txt:/usr/share/elasticsearch/config/synonyms.txt:ro
       - ./snapshots:/usr/share/elasticsearch/snapshots
     expose:
       - "9200"
