@@ -35,7 +35,7 @@ chmod 644 deploy/certs/http.crt deploy/certs/ca.crt
 
 The certificate files are ignored by Git and remain on the VPS.
 
-Snapshot files are uploaded to `./snapshots` on the VPS and mounted read-only into Elasticsearch.
+Snapshot files are uploaded to `./snapshots` on the VPS and mounted into Elasticsearch. Elasticsearch needs write access to create repository verification files.
 
 ## Runtime environment
 

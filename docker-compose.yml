@@ -16,7 +16,7 @@ services:
     volumes:
       - elasticsearch_data:/usr/share/elasticsearch/data
       - ./deploy/certs:/usr/share/elasticsearch/config/certs:ro
-      - ./snapshots:/usr/share/elasticsearch/snapshots:ro
+      - ./snapshots:/usr/share/elasticsearch/snapshots
     expose:
       - "9200"
     healthcheck:
