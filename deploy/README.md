@@ -35,6 +35,8 @@ chmod 644 deploy/certs/http.crt deploy/certs/ca.crt
 
 The certificate files are ignored by Git and remain on the VPS.
 
+Snapshot files are uploaded to `./snapshots` on the VPS and mounted read-only into Elasticsearch.
+
 ## Runtime environment
 
 Create `backend/.env` on the VPS and set at least `ES_PASSWORD`, `DEEPSEEK_API_KEY`, `ES_INDEX`, `MODEL_NAME`, and `EMBEDDING_DIM`. Use `chmod 600 backend/.env`.

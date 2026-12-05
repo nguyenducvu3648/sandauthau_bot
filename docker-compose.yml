@@ -10,11 +10,13 @@ services:
       - xpack.security.http.ssl.certificate=/usr/share/elasticsearch/config/certs/http.crt
       - xpack.security.http.ssl.key=/usr/share/elasticsearch/config/certs/http.key
       - xpack.security.http.ssl.certificate_authorities=/usr/share/elasticsearch/config/certs/ca.crt
+      - path.repo=/usr/share/elasticsearch/snapshots
       - ES_JAVA_OPTS=-Xms2g -Xmx2g
       - ELASTIC_PASSWORD=${ES_PASSWORD:?ES_PASSWORD is required}
     volumes:
       - elasticsearch_data:/usr/share/elasticsearch/data
       - ./deploy/certs:/usr/share/elasticsearch/config/certs:ro
+      - ./snapshots:/usr/share/elasticsearch/snapshots:ro
     expose:
       - "9200"
     healthcheck:
