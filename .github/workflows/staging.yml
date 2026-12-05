@@ -1,0 +1,42 @@
+name: Staging build
+
+on:
+  push:
+    branches:
+      - vu.nguyen
+  pull_request:
+    branches:
+      - vu.nguyen
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Validate and build backend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile backend
+        run: python -m compileall -q backend/app
+
+      - name: Prepare CI environment
+        run: printf 'ES_PASSWORD=ci-placeholder\n' > backend/.env
+
+      - name: Validate Docker Compose
+        run: docker compose --env-file backend/.env config --quiet
+
+      - name: Build backend image
+        run: docker compose --env-file backend/.env build backend
